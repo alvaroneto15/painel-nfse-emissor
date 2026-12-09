@@ -4769,16 +4769,35 @@ function emIbsCbs(o,iss,r){if(!r)return null;const pis=emHE(o.base0*.65/100),cof
   const memo=(r.ct.memo||'').replace('[norma]','LC 214/2025').replace('[tratamento]',(r.ct.cstd||'').toLowerCase()).replace('[base_calculo]',fmtR(vBC).replace('R$','').trim())
     .replace('[aliquota_ad_valorem]',emP(g.CBS+g.IBSUF+g.IBSMun).replace('%','')).replace('[percentual_reducao]',emP(red.CBS||0).replace('%',''));
   return {pis,cof,vBC,al:A,red,ef:g,vCBS,vUF,vMun,vIBS:emHE(vUF+vMun),cst:r.ct.cst,cstd:r.ct.cstd,cct:r.cct,cctd:r.ct.d,iop:r.iop,io:r.io,memo};}
+// ---- Alíquotas de ISSQN oficiais (base nacional publicada no Portal NFS-e, 5.341 municípios; em produção: API Parâmetros Municipais da Sefin) ----
+const ALQ={idx:null,uf:{},st:'',v:''};
+const emInc3=['3.05','7.02','7.04','7.05','7.09','7.10','7.11','7.12','7.16','7.17','7.18','7.19','11.01','11.02','11.04','16.01','16.02','17.05','17.10','20.01','20.02','20.03','22.01'];
+const emArt3=cs=>{const it=emItem(cs);return emInc3.includes(it)||(it.startsWith('12.')&&it!=='12.13');};
+const emIbgeOf=nm=>IBGE[nm]||(ALQ.idx&&ALQ.idx.r[nm])||'';
+function emAlqLoad(cb){if(ALQ.idx||ALQ.st==='falhou'){cb&&cb();return;}if(ALQ.st==='carregando'){ALQ.q.push(cb);return;}ALQ.st='carregando';ALQ.q=[cb];
+  fetch('aliq/index.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{const r={};Object.entries(j.m).forEach(([k,v])=>r[v]=k);ALQ.idx={m:j.m,r,n:j.n};ALQ.v=j.v;ALQ.st='ok';
+    const dl=document.getElementById('emMunL');if(dl)dl.innerHTML=Object.values(j.m).map(x=>`<option value="${esc(x)}">`).join('');})
+   .catch(()=>{ALQ.st='falhou';}).finally(()=>{const q=ALQ.q;ALQ.q=[];q.forEach(f=>f&&f());});}
+const ALQW={};function emAlqUF(uf,cb){if(ALQ.uf[uf]){cb();return;}(ALQW[uf]=ALQW[uf]||[]).push(cb);if(ALQ.uf[uf]===0)return;ALQ.uf[uf]=0;const done=()=>{const q=ALQW[uf]||[];ALQW[uf]=[];q.forEach(f=>f());};fetch('aliq/'+uf+'.json').then(r=>r.json()).then(j=>{ALQ.uf[uf]=j.m;done();}).catch(()=>{ALQ.uf[uf]=null;done();});}
+// devolve {al, ini, fim, mun} | {sem:true} (não parametrizado) | null (carregando / indisponível)
+function emAlqOf(munNome,cs,comp,cb){const cod=emIbgeOf(munNome);if(!cod)return ALQ.st==='ok'?{fora:true}:null;const uf=(munNome.split('/')[1]||'').trim();
+  const T=ALQ.uf[uf];if(T===undefined||T===0){emAlqUF(uf,cb||(()=>{}));return null;}if(!T)return null;const m=T[cod];if(!m)return {fora:true};
+  if(m[3].includes(cs))return {sem:true,mun:m[0]};const P=m[2][cs]||m[1];const [mm,yy]=(comp||'').split('/');const d=(yy||'2026')+(mm||'12')+'01';
+  const p=P.find(x=>x[1]<=d&&(!x[2]||x[2]>=d));if(!p)return {sem:true,mun:m[0],antes:P[0][1]};if(p[0]==null)return {sem:true,mun:m[0]};
+  return {al:p[0],ini:p[1],fim:p[2]||'',mun:m[0],cod};}
+const emYmd=x=>x?x.slice(6,8)+'/'+x.slice(4,6)+'/'+x.slice(0,4):'';
 function emTax(o){const b=Math.max(0,o.vs-(o.dsc||0));let al,font;
   if(emSN()){const s=emSimples();al=s.iss;font=`Simples Nacional, Anexo III, ${s.faixa}ª faixa (RBT12 estimada ${fmtR(s.rbt)}): efetiva ${emP(s.ef)} × parcela do ISS ${emP(s.rep)}`;}
-  else{al=emAliqMun(o.cs);font=`Alíquota do código ${o.cs} usada em ${MUN} nas NFS-e da base`;}
+  else{const A=emAlqOf(o.inc||MUN,o.cs,o.comp);if(A&&A.al!=null){al=+A.al;font=`Alíquota oficial de ${o.inc||MUN} para o subitem ${o.cs.replace(/(\d{2})(\d{2})(\d{2})/,'$1.$2.$3')}, vigente desde ${emYmd(A.ini)}${A.fim?' até '+emYmd(A.fim):''} (Sistema Nacional NFS-e)`;}
+    else if(A&&A.fora&&o.alMan>0){al=Math.min(5,Math.max(2,o.alMan));font=`Alíquota informada por você: ${o.inc} não está na base nacional de alíquotas (2% a 5%, LC 116/2003 art. 8º-A e 8º)`;}
+    else{al=emAliqMun(o.cs);font=A&&A.fora?`${o.inc} não está na base nacional de alíquotas: informe a alíquota da lei municipal`:A&&A.sem?`${o.inc} não tem alíquota parametrizada para este serviço no Sistema Nacional${A.antes?' nesta competência (vigência a partir de '+emYmd(A.antes)+')':''}: valor de referência da base local`:`Consultando a alíquota oficial… valor provisório de referência`;}}
   const iss=emHE(b*al/100);const r=emRtc(o);const ic=emSN()?null:emIbsCbs(Object.assign({base0:b},o),iss,r);const cbs=ic?ic.vCBS:0,ibs=ic?ic.vIBS:0;
   const pj=dig(o.doc).length===14;const fed=o.fed&&pj&&!emSN()?{ir:Math.round(b*1.5)/100,csrf:Math.round(b*4.65)/100}:{ir:0,csrf:0};
   const issRet=o.ret&&pj?iss:0;return {b,al,font,iss,issRet,cbs,ibs,ic,r,fed,liq:Math.round((o.vs-(o.dsc||0)-issRet-fed.ir-fed.csrf)*100)/100};}
-function emNota(o,num){const t=emTax(o);const sn=emSN();const [m,y]=o.comp.split('/');const ch='2800308'+'2'+'2'+dig(CNPJ_C)+emPad(num,13)+y.slice(2)+m+emPad(Math.floor(Math.random()*1e9),9);
+function emNota(o,num){[o.inc,o.loc].forEach(x=>{if(x&&!IBGE[x]&&ALQ.idx&&ALQ.idx.r[x])IBGE[x]=ALQ.idx.r[x];});const t=emTax(o);const sn=emSN();const [m,y]=o.comp.split('/');const ch='2800308'+'2'+'2'+dig(CNPJ_C)+emPad(num,13)+y.slice(2)+m+emPad(Math.floor(Math.random()*1e9),9);
   const dv=ch.split('').reduce((s,d,i)=>s+ +d*(i%8+2),0)%10;const tom=EM_TOMS.find(x=>x.doc===o.docF)||{};
   const n={chave:ch+dv,num:String(num),sit:'Normal',comp:o.comp,emis:'08/12/2026',pdoc:CNPJ_C,pim:EMREF.pim,pnome:EMREF.pnome,pmun:EMREF.pmun,
-    simples:sn?EMREF.simples:'Não Optante',cad:'Sim',regime:sn?EMREF.regime:'SOBRE MOVIMENTO MENSAL',tdoc:o.docF,tnome:o.nome,tmun:o.mun,mprest:o.loc,minc:MUN,
+    simples:sn?EMREF.simples:'Não Optante',cad:'Sim',regime:sn?EMREF.regime:'SOBRE MOVIMENTO MENSAL',tdoc:o.docF,tnome:o.nome,tmun:o.mun,mprest:o.loc,minc:o.inc||MUN,
     trib:'Operação Tributável',ctn:o.cs,ctnd:(EM_SERV.find(s=>s.c===o.cs)||{}).d||'',nbs:t.r?t.r.nbs:((EM_SERV.find(s=>s.c===o.cs)||{}).nbs||''),desc:o.desc,
     vs:o.vs,bc:sn?0:t.b,aliq:sn?0:t.al,iss:sn?0:t.iss,ret:t.issRet?'Retido pelo Tomador':'Não Retido',vret:t.issRet,vliq:t.liq,deb:'-',tributo:'-',sdeb:'-',
     pend:EMREF.pend,pfone:EMREF.pfone,pemail:EMREF.pemail,tend:tom.end||['','','','',''],temail:o.em||'-',compReal:o.comp,sim:0,emissor:1,issSN:sn?t.iss:0};
@@ -4838,7 +4857,7 @@ function emCtaR(){const d=emDias(),last=emMine().find(n=>!n.canc);
   <button class="btn ${d<=30?'em-warnb':''}" data-go="cert">Certificado: ${d} dias</button></div></div>`;
   emCta.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(b.dataset.go);render();});
   const l=document.getElementById('emLast');if(l)l.onclick=()=>{EM.draft=emFromNota(last);show('emitir');render();};}
-function emFromNota(n){EM.step=2;return {doc:n.tdoc,nome:n.tnome,mun:n.tmun,em:n.temail==='-'?'':n.temail,cs:n.ctn,nbs:n.nbs,cct:n.ibscbs?n.ibscbs.cct:'',iop:n.ibscbs?n.ibscbs.iop:'',desc:n.desc,vs:n.vs,dsc:0,ret:n.retido,fed:false,loc:n.mprest,orig:n.num};}
+function emFromNota(n){EM.step=2;return {doc:n.tdoc,nome:n.tnome,mun:n.tmun,em:n.temail==='-'?'':n.temail,cs:n.ctn,nbs:n.nbs,cct:n.ibscbs?n.ibscbs.cct:'',iop:n.ibscbs?n.ibscbs.iop:'',desc:n.desc,vs:n.vs,dsc:0,ret:n.retido,fed:false,loc:n.mprest,inc:n.minc,orig:n.num};}
 function renderEm(){({emitir:emEmitir,guias:emGuiasV,cert:emCertV,acesso:emAcessoV})[view]();}
 
 // ---------- emitir ----------
@@ -4863,7 +4882,8 @@ function emEmitir(){const d=EM.draft||{doc:'',nome:'',mun:MUN,em:'',cs:EM_SERV[0
    <div class="em-hint" id="eTomH">Clientes já atendidos são completados a partir das suas notas anteriores (${EM_TOMS.length} tomadores).</div></div>
   <div class="lc em-st" data-p="3"><h3 class="em-h">Competência e local</h3><div class="em-f">
    <label class="em-fl">Mês<select id="eMes">${MS.map((x,i)=>`<option value="${emPad(i+1,2)}" ${+cm===i+1?'selected':''}>${x}</option>`).join('')}</select></label><label class="em-fl">Ano<input id="eAno" inputmode="numeric" value="${cy}"></label>
-   <label class="em-fl">Município de prestação<select id="eLoc">${munOpt(d.loc)}</select></label><label class="em-fl">Município de incidência do ISS<input id="eInc" readonly></label>
+   <label class="em-fl">Município de prestação<input id="eLoc" list="emMunL" value="${esc(d.loc||MUN)}" autocomplete="off"></label><label class="em-fl">Município de incidência do ISS<input id="eInc" list="emMunL" value="${esc(d.inc||'')}" autocomplete="off" placeholder="Digite para buscar"></label><datalist id="emMunL">${(ALQ.idx?Object.values(ALQ.idx.m):EM_MUNS).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <div class="em-hint em-w2" id="eIncH"></div>
    <label class="em-fl">Exigibilidade do ISS<select id="eExi"><option>Exigível</option><option disabled>Não incidência</option><option disabled>Isenção / imunidade</option><option disabled>Exportação de serviço</option></select></label></div>
    <h3 class="em-h" style="margin-top:14px">Serviço</h3><div class="em-f">
    <label class="em-fl em-w2">Código de tributação nacional<select id="eCs">${EM_SERV.map(s=>`<option value="${s.c}" ${s.c===d.cs?'selected':''}>${s.c.replace(/(\d{2})(\d{2})(\d{2})/,'$1.$2.$3')} · ${esc(s.d.slice(0,90))}${s.own?' (já usado)':''}</option>`).join('')}</select></label>
@@ -4882,8 +4902,8 @@ function emEmitir(){const d=EM.draft||{doc:'',nome:'',mun:MUN,em:'',cs:EM_SERV[0
    <div class="em-hint">Assinatura com o certificado A1 do cofre, válido até ${emD(EM.cert.fim)}.</div></div></div></div>`;
   emBindReg();
   const g=id=>document.getElementById(id);
-  const read=()=>({doc:g('eDoc').value.trim(),docF:emFmtDoc(g('eDoc').value),nome:g('eNome').value.trim(),em:g('eEm').value.trim(),mun:g('eMun').value,cs:g('eCs').value,loc:g('eLoc').value,
-    comp:g('eMes').value+'/'+g('eAno').value.trim(),nbs:g('eNbs').value,cct:(g('eCct').value||'').split('|')[0],iop:(g('eCct').value||'').split('|')[1]||g('eIop').value,desc:g('eDesc').value.trim(),vs:emNum(g('eVs').value),dsc:emNum(g('eDsc').value),ret:g('eRet').checked,fed:g('eFed')?g('eFed').checked:false,orig:d.orig});
+  const read=()=>({doc:g('eDoc').value.trim(),docF:emFmtDoc(g('eDoc').value),nome:g('eNome').value.trim(),em:g('eEm').value.trim(),mun:g('eMun').value,cs:g('eCs').value,loc:g('eLoc').value.trim(),inc:g('eInc').value.trim(),
+    comp:g('eMes').value+'/'+g('eAno').value.trim(),nbs:g('eNbs').value,cct:(g('eCct').value||'').split('|')[0],iop:(g('eCct').value||'').split('|')[1]||g('eIop').value,desc:g('eDesc').value.trim(),vs:emNum(g('eVs').value),dsc:emNum(g('eDsc').value),alMan:g('eAl').readOnly?0:emNum(g('eAl').value),ret:g('eRet').checked,fed:g('eFed')?g('eFed').checked:false,orig:d.orig});
   const fillRtc=()=>{const o=read();const r=emRtc(Object.assign(o,{nbs:o.nbs||d.nbs,cct:o.cct||d.cct,iop:o.iop||d.iop}));const sN=g('eNbs'),sC=g('eCct'),sI=g('eIop');
       if(!r){const sv=EM_SERV.find(x=>x.c===o.cs)||{};sN.innerHTML=`<option value="${esc(sv.nbs||'')}">${esc(sv.nbs||'-')}</option>`;sC.innerHTML='<option value="000001|100301">000001 · Tributação integral</option>';sI.innerHTML='<option value="100301">100301</option>';sI.disabled=true;
         g('eRtcH').textContent='Item '+emItem(o.cs)+' sem correlação na tabela oficial: usada a classificação padrão.';return;}
@@ -4891,8 +4911,11 @@ function emEmitir(){const d=EM.draft||{doc:'',nome:'',mun:MUN,em:'',cs:EM_SERV[0
       sC.innerHTML=r.pares.map(p=>{const c=RTC.ct[p[1]]||{};return `<option value="${p[1]}|${p[0]}" ${p[1]===r.cct&&p[0]===r.iop?'selected':''}>${p[1]} · ${esc((c.d||'').slice(0,60))} (op. ${p[0]})</option>`;}).join('');
       sI.innerHTML=`<option value="${r.iop}">${r.iop} · ${esc(r.io[0])}</option>`;sI.disabled=true;
       g('eRtcH').textContent=`CST ${r.ct.cst} · ${r.ct.cstd}. Local de incidência do IBS/CBS: ${r.io[0]}. Tipo: ${r.io[1]}.`+(sn?' Para optantes do Simples, IBS/CBS na NFS-e a partir de 01/2027.':'');};
-  const upd=()=>{const o=read();EM.draft=o;g('eInc').value=MUN+' (estabelecimento do prestador)';
-    const t=emTax(o);g('eAl').value=emP(t.al);const pj=dig(o.doc).length===14;
+  const upd=()=>{let o=read();if(!incMan){const v=emArt3(o.cs)?(o.loc||MUN):MUN;if(g('eInc').value!==v){g('eInc').value=v;o=read();}}o.incMan=incMan;EM.draft=o;
+    const A=emAlqOf(o.inc,o.cs,o.comp,()=>upd());g('eIncH').innerHTML=(emArt3(o.cs)?`Subitem ${emItem(o.cs)} é exceção do art. 3º da LC 116/2003: ISS devido no local da prestação.`:`Regra geral (art. 3º da LC 116/2003): ISS devido no município do estabelecimento prestador.`)+
+      (A&&A.al!=null?` <b>Alíquota oficial em ${esc(o.inc)}: ${emP(+A.al)}</b>${sn?' (referência; no Simples vale a alíquota do anexo)':''}.`:A&&A.sem?` <b>${esc(o.inc)} não tem alíquota parametrizada para este serviço no Sistema Nacional.</b>`:A&&A.fora?` ${esc(o.inc)} não parametriza alíquotas no Sistema Nacional (município fora do convênio ou com emissor próprio)${sn?'':': informe a alíquota da lei municipal no passo Valores'}.`:ALQ.st==='falhou'?' Base de alíquotas indisponível neste modo de abertura.':' Consultando alíquota oficial…')+(incMan?' <a href="#" id="eIncR">Voltar à sugestão</a>':'');
+    const rr=g('eIncR');if(rr)rr.onclick=e=>{e.preventDefault();incMan=false;upd();};
+    const t=emTax(o);const Af=emAlqOf(o.inc,o.cs,o.comp);const man=!sn&&!!(Af&&Af.fora);const ea=g('eAl');if(ea.readOnly!==!man){ea.readOnly=!man;ea.classList.toggle('em-edit',man);}if(!man||document.activeElement!==ea)ea.value=man?(o.alMan?String(o.alMan).replace('.',','):''):emP(t.al);if(man)ea.placeholder='2,00 a 5,00';const pj=dig(o.doc).length===14;
     g('eRetH').textContent=o.ret&&!pj?'Atenção: só tomador pessoa jurídica pode reter o ISS.':(o.loc!==MUN?'Prestação fora de '+MUN+': confira se o serviço é exceção do art. 3º da LC 116/2003 (ISS devido no local da prestação).':'');
     emTax_.innerHTML=`<div class="em-ln"><span>Valor do serviço</span><span>${fmtR(o.vs)}</span></div>${o.dsc?`<div class="em-ln"><span>Desconto incondicionado</span><span>− ${fmtR(o.dsc)}</span></div>`:''}
     <div class="em-ln"><span>Base de cálculo</span><span>${fmtR(t.b)}</span></div><div class="em-ln"><span>ISS ${emP(t.al)}<small>${esc(t.font)}</small></span><span>${fmtR(t.iss)}</span></div>
@@ -4906,8 +4929,8 @@ function emEmitir(){const d=EM.draft||{doc:'',nome:'',mun:MUN,em:'',cs:EM_SERV[0
     ${t.fed.ir?`<div class="em-sec">Retenções federais</div><div class="em-ln"><span>IRRF 1,5%</span><span>− ${fmtR(t.fed.ir)}</span></div><div class="em-ln"><span>PIS/COFINS/CSLL 4,65%</span><span>− ${fmtR(t.fed.csrf)}</span></div>`:''}
     ${t.issRet?`<div class="em-ln"><span>ISS retido</span><span>− ${fmtR(t.issRet)}</span></div>`:''}<div class="em-ln em-t"><span>Valor líquido</span><span>${fmtR(t.liq)}</span></div>`;};
   const emTax_=g('emTax');
-  g('eCs').addEventListener('change',fillRtc);g('eNbs').addEventListener('change',()=>{g('eCct').value='';fillRtc();upd();});g('eCct').addEventListener('change',()=>{fillRtc();upd();});fillRtc();
-  ['eDoc','eNome','eEm','eMun','eCs','eLoc','eMes','eAno','eDesc','eVs','eDsc','eRet','eFed'].forEach(i=>{const el=g(i);if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});
+  let incMan=d.incMan!=null?d.incMan:!!(d.orig&&d.inc);g('eInc').addEventListener('input',()=>{incMan=true;});emAlqLoad(()=>{const dl=g('eMunL');upd();});g('eCs').addEventListener('change',fillRtc);g('eNbs').addEventListener('change',()=>{g('eCct').value='';fillRtc();upd();});g('eCct').addEventListener('change',()=>{fillRtc();upd();});fillRtc();
+  ['eDoc','eNome','eEm','eMun','eCs','eLoc','eInc','eMes','eAno','eDesc','eVs','eDsc','eAl','eRet','eFed'].forEach(i=>{const el=g(i);if(el){el.addEventListener('input',upd);el.addEventListener('change',upd);}});
   g('eRfb').onclick=()=>{if(dig(g('eDoc').value).length!==14){toast('Digite um CNPJ com 14 dígitos.');return;}emRFB(g);};
   g('eDoc').addEventListener('change',()=>{const t=EM_TOMS.find(x=>dig(x.doc)===dig(g('eDoc').value));if(t){g('eNome').value=t.nome;g('eMun').value=t.mun;g('eEm').value=t.em==='-'?'':t.em;g('eTomH').textContent='Cliente encontrado nas suas notas anteriores.';}else if(dig(g('eDoc').value).length===14)emRFB(g);else if(dig(g('eDoc').value).length===11)g('eTomH').textContent='CPF novo: preencha nome e endereço. A consulta de CPF na Receita exige convênio próprio.';upd();});
   const setStep=k=>{EM.step=Math.max(1,Math.min(4,k));emSec.querySelectorAll('.em-st').forEach(p=>p.classList.toggle('hidden',+p.dataset.p!==EM.step));emSec.querySelectorAll('.em-wz button').forEach(b=>b.classList.toggle('on',+b.dataset.st===EM.step));g('emAnt').disabled=EM.step===1;g('emPro').classList.toggle('hidden',EM.step===4);};
@@ -4923,6 +4946,8 @@ function emTransmit(o){const er=[];const dl=dig(o.doc).length;
   if(![11,14].includes(dl))er.push('Informe CPF (11 dígitos) ou CNPJ (14 dígitos) do tomador.');if(!o.nome)er.push('Informe o nome ou a razão social do tomador.');
   if(o.desc.length<10)er.push('Descreva o serviço (mínimo de 10 caracteres).');if(!(o.vs>0))er.push('Informe o valor do serviço.');if(o.dsc>=o.vs&&o.vs>0)er.push('O desconto não pode ser maior que o valor do serviço.');
   if(!/^(0[1-9]|1[0-2])\/20\d\d$/.test(o.comp))er.push('Competência inválida.');if(o.ret&&dl!==14)er.push('ISS retido exige tomador pessoa jurídica.');if(emDias()<0)er.push('Certificado vencido: envie um novo certificado.');
+  if(ALQ.st==='ok'){if(!emIbgeOf(o.loc))er.push('Município de prestação não encontrado na lista nacional.');if(!emIbgeOf(o.inc))er.push('Município de incidência não encontrado na lista nacional.');
+    else{const A=emAlqOf(o.inc,o.cs,o.comp);if(A&&A.sem)er.push(`${o.inc} não tem alíquota parametrizada para o serviço ${o.cs} na competência ${o.comp}: a Sefin Nacional rejeitaria a DPS.`);}}
   if(er.length){emModal('Corrija antes de emitir',`<p>O WebISS valida a DPS pelas regras do leiaute nacional antes de enviar, para evitar rejeição na Sefin Nacional.</p><ul>${er.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);return;}
   const t=emTax(o);const b=emModal('Emissão da NFS-e',`<dl class="em-dl"><dt>Tomador</dt><dd>${esc(o.nome)} · ${esc(o.docF)}</dd><dt>Serviço</dt><dd>${esc(o.cs)}</dd><dt>Valor</dt><dd>${fmtR(o.vs)} · ISS ${fmtR(t.iss)}${t.issRet?' (retido)':emSN()?' (no DAS)':''}</dd></dl>
    <ol class="em-steps" id="emSt">${['Validação pelas regras do leiaute nacional','Assinatura digital da DPS com o certificado A1 do cofre','Envio à Sefin Nacional (API do emissor nacional, mTLS)','NFS-e autorizada e registrada no ADN'].map((s,i)=>`<li><span class="ic">${i+1}</span><span>${s}</span></li>`).join('')}</ol><div id="emRes"></div>

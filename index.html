@@ -4801,7 +4801,7 @@ function emNota(o,num){[o.inc,o.loc].forEach(x=>{if(x&&!IBGE[x]&&ALQ.idx&&ALQ.id
     trib:'Operação Tributável',ctn:o.cs,ctnd:(EM_SERV.find(s=>s.c===o.cs)||{}).d||'',nbs:t.r?t.r.nbs:((EM_SERV.find(s=>s.c===o.cs)||{}).nbs||''),desc:o.desc,
     vs:o.vs,bc:sn?0:t.b,aliq:sn?0:t.al,iss:sn?0:t.iss,ret:t.issRet?'Retido pelo Tomador':'Não Retido',vret:t.issRet,vliq:t.liq,deb:'-',tributo:'-',sdeb:'-',
     pend:EMREF.pend,pfone:EMREF.pfone,pemail:EMREF.pemail,tend:tom.end||['','','','',''],temail:o.em||'-',compReal:o.comp,sim:0,emissor:1,issSN:sn?t.iss:0};
-  if(t.r)n.ibscbs={iop:t.r.iop,cct:t.r.cct,cst:t.r.ct.cst,v:t.ic};n.orig='L';n.inc='L';n.canc=false;n.retido=!!t.issRet;n.q=(n.pnome+' '+n.pdoc+' '+n.tnome+' '+n.tdoc+' '+n.num+' '+n.chave+' '+n.ctnd+' '+n.desc).toLowerCase();return n;}
+  if(t.r)n.ibscbs={iop:t.r.iop,cct:t.r.cct,cst:t.r.ct.cst,v:t.ic};n.cInc=IBGE[n.minc]||'';n.cPrest=IBGE[n.mprest]||'';n.orig='L';n.inc='L';n.canc=false;n.retido=!!t.issRet;n.q=(n.pnome+' '+n.pdoc+' '+n.tnome+' '+n.tdoc+' '+n.num+' '+n.chave+' '+n.ctnd+' '+n.desc).toLowerCase();return n;}
 const emNext=()=>Math.max(...emMine().map(n=>+dig(n.num)||0))+1;
 const EM_TRUST=`<div class="em-trust"><b>A NFS-e é emitida pelo Sistema Nacional NFS-e (Sefin Nacional).</b> O WebISS é um facilitador integrado: prepara a DPS, calcula os tributos, assina com o certificado da empresa e transmite pela API oficial, conforme o leiaute nacional. A nota autorizada vai para o Ambiente de Dados Nacional e pode ser conferida na Consulta Pública.</div>`;
 function emRegBar(){return `<div class="em-reg"><span>Regime no cadastro: <b>${esc(EMREF.simples)}</b></span><div class="seg sm" id="emReg"><button data-r="" class="${EM.regSim?'':'on'}">Usar o cadastro</button><button data-r="NO" class="${EM.regSim?'on':''}">Simular não optante</button></div></div>`;}
@@ -4955,7 +4955,7 @@ function emTransmit(o){const er=[];const dl=dig(o.doc).length;
    <div class="em-row" id="emGoR"><button class="btn primary" id="emOk">Confirmar e transmitir</button><span class="em-hint">Depois de autorizada, a nota só muda por evento de cancelamento ou substituição.</span></div>`);
   b.querySelector('#emOk').onclick=()=>{b.querySelector('#emGoR').remove();const L=[...b.querySelectorAll('#emSt li')];let i=0;
    const step=()=>{if(i>0){L[i-1].className='ok';L[i-1].querySelector('.ic').textContent='✓';}if(i<L.length){L[i].className='run';i++;setTimeout(step,600);return;}
-    const n=emNota(o,emNext());N.unshift(n);NC.unshift(n);people.set(n.tdoc,n.tnome);if(!COMPS.includes(n.comp)){COMPS.push(n.comp);COMPS.sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));emSegComp();}
+    const n=emNota(o,emNext());N.unshift(n);NC.unshift(n);people.set(n.tdoc,n.tnome);emSave();if(!COMPS.includes(n.comp)){COMPS.push(n.comp);COMPS.sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));emSegComp();}
     emLog('Certificado usado: assinatura da DPS da NFS-e nº '+n.num);EM.draft=null;EM.step=1;
     b.querySelector('#emRes').innerHTML=`<div class="em-rec"><span class="em-pill ok">Autorizada pela Sefin Nacional</span><h3>NFS-e nº ${esc(n.num)}</h3><div class="em-hint">Chave de acesso</div><div class="em-chave">${esc(n.chave)}</div>
      <div class="em-row"><button class="btn" id="r1">XML</button><button class="btn" id="r2">DANFSe (PDF)</button><button class="btn" id="r3">Copiar chave</button><button class="btn" id="r5">Ver nas emitidas</button><button class="btn primary" id="r4">Emitir outra igual</button></div>
@@ -4972,7 +4972,7 @@ detail=function(n){_detail(n);if(MODE!=='con'||n.pdoc!==CNPJ_C)return;const bar=
   const c=document.getElementById('emDc');if(c)c.onclick=()=>{const b=emModal('Cancelar NFS-e nº '+n.num,`<p>O cancelamento é um <b>evento</b> registrado na Sefin Nacional e assinado com o certificado da empresa. Fora do prazo do município, vira pedido de análise fiscal.</p>
    <label class="em-fl">Motivo<select id="emCm"><option>Erro na emissão</option><option>Serviço não prestado</option><option>Outros</option></select></label><label class="em-fl">Justificativa (mínimo 15 caracteres)<textarea id="emCj"></textarea></label>
    <div class="em-row"><button class="btn primary" id="emCok">Registrar evento de cancelamento</button></div>`);
-   b.querySelector('#emCok').onclick=()=>{if(b.querySelector('#emCj').value.trim().length<15){toast('A justificativa precisa de pelo menos 15 caracteres.');return;}n.sit='Cancelada';n.canc=true;emLog('Certificado usado: evento de cancelamento da NFS-e nº '+n.num);dlg.close();toast('Evento de cancelamento da NFS-e nº '+esc(n.num)+' registrado (simulação).');render();};};};
+   b.querySelector('#emCok').onclick=()=>{if(b.querySelector('#emCj').value.trim().length<15){toast('A justificativa precisa de pelo menos 15 caracteres.');return;}n.sit='Cancelada';n.canc=true;emSave();emLog('Certificado usado: evento de cancelamento da NFS-e nº '+n.num);dlg.close();toast('Evento de cancelamento da NFS-e nº '+esc(n.num)+' registrado (simulação).');render();};};};
 
 // ---------- guias ----------
 function emVenc(c){let [m,y]=c.split('/').map(Number);m++;if(m>12){m=1;y++;}return '10/'+emPad(m,2)+'/'+y;}
@@ -4995,7 +4995,7 @@ function emGuiasV(){const L=emGuias();const sn=emSN();
    const m=emModal('Guia de ISS · '+g.c,`<dl class="em-dl"><dt>Contribuinte</dt><dd>${esc(people.get(CNPJ_C))}</dd><dt>Tipo</dt><dd>${g.tp} · ${g.q} NFS-e</dd><dt>Valor</dt><dd><b>${fmtR(g.v)}</b></dd><dt>Vencimento</dt><dd>${g.venc}</dd></dl>
     <div class="em-sec">Linha digitável</div><div class="em-chave">${ld.replace(/(\d{12})/g,'$1 ')}</div><div class="em-sec">PIX copia e cola</div><div class="em-chave">${pix}</div>
     <div class="em-row"><button class="btn" id="g1">Copiar linha digitável</button><button class="btn" id="g2">Copiar PIX</button><button class="btn primary" id="g3">Marcar como paga (simulação)</button></div><p class="em-hint">Códigos fictícios. Em produção, a guia sai do módulo de arrecadação do WebISS, com baixa automática.</p>`);
-   m.querySelector('#g1').onclick=()=>emCopy(ld);m.querySelector('#g2').onclick=()=>emCopy(pix);m.querySelector('#g3').onclick=()=>{EM.guiasPagas[g.id]='Paga';dlg.close();render();};});}
+   m.querySelector('#g1').onclick=()=>emCopy(ld);m.querySelector('#g2').onclick=()=>emCopy(pix);m.querySelector('#g3').onclick=()=>{EM.guiasPagas[g.id]='Paga';emSave();dlg.close();render();};});}
 
 // ---------- certificado ----------
 function emCertV(){const c=EM.cert,d=emDias();const tot=Math.round((c.fim-c.ini)/864e5);const pc=Math.max(0,Math.min(1,d/tot));const col=d<=15?'var(--crit)':d<=30?'#d69e2e':'var(--good)';const r=52,C2=2*Math.PI*r;
@@ -5076,6 +5076,16 @@ async function emRFB(g){const d=dig(g('eDoc').value);const h=g('eTomH');h.innerH
    Endereço: ${esc([r.lgr,r.nro,r.cpl,r.bai].filter(Boolean).join(', '))} · ${esc(mun)} · CEP ${esc(g('eCep').value)}${ativa?'':'<br><b>Atenção:</b> CNPJ não está ativo. A Sefin Nacional pode rejeitar a DPS.'}
    <div class="em-hint">Fonte: ${esc(r.fonte)}. Em produção: API Consulta CNPJ oficial, chamada pelo servidor do WebISS.</div></div>`;
   g('eNome').dispatchEvent(new Event('input'));}
+
+// ---- Persistência no navegador: notas emitidas, cancelamentos e guias pagas sobrevivem a recargas e novas versões ----
+const EMLS='webiss-emissor-notas-v1';
+function emSave(){try{localStorage.setItem(EMLS,JSON.stringify({v:1,notas:N.filter(n=>n.emissor),canc:N.filter(n=>n.canc&&!n.emissor&&n.sit==='Cancelada').map(n=>n.chave),gp:EM.guiasPagas}));}catch(e){}}
+(function emRestore(){let d=null;try{d=JSON.parse(localStorage.getItem(EMLS)||'null');}catch(e){}if(!d||!Array.isArray(d.notas))return;
+  const have=new Set(N.map(n=>n.chave));let novas=0;
+  d.notas.slice().reverse().forEach(n=>{if(!n||!n.chave||have.has(n.chave))return;if(n.minc&&n.cInc&&!IBGE[n.minc])IBGE[n.minc]=n.cInc;if(n.mprest&&n.cPrest&&!IBGE[n.mprest])IBGE[n.mprest]=n.cPrest;
+    N.unshift(n);NC.unshift(n);people.set(n.tdoc,n.tnome);if(!COMPS.includes(n.comp))COMPS.push(n.comp);novas++;});
+  const cs=new Set(d.canc||[]);N.forEach(n=>{if(cs.has(n.chave)){n.sit='Cancelada';n.canc=true;}});Object.assign(EM.guiasPagas,d.gp||{});
+  if(novas){COMPS.sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));try{emSegComp();}catch(e){}}})();
 
 // ---- Grupo IBSCBS no XML (leiaute NFS-e nacional / RTC) ----
 const xmlNFSe0=xmlNFSe;

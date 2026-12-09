@@ -502,6 +502,21 @@ aside nav button[data-v=sair] .badge{display:none}
 .em-rfb{background:#f5f9fd;border:1px solid #c9dcef;border-radius:6px;padding:8px 12px;margin-top:6px;font-size:12.5px;color:#2f4d6b;line-height:1.6}
 .em-spin{display:inline-block;width:12px;height:12px;border:2px solid #c9dcef;border-top-color:var(--top);border-radius:50%;animation:emsp .8s linear infinite;vertical-align:-2px}@keyframes emsp{to{transform:rotate(360deg)}}
 #eRfb{height:36px;white-space:nowrap}
+/* contingência */
+.em-cont{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#f3f7fc;border:1px solid #d6e3f3;font-size:12.5px;line-height:1.5;color:#33404d}
+.em-recw{border-color:#f0d9a8}.em-recw p{font-size:13px;margin:8px 0}
+.em-ul,.em-ol{margin:8px 0;padding-left:20px;font-size:13px;line-height:1.55}.em-ul li,.em-ol li{margin:3px 0}
+.em-steps li.fail .ic{background:#fde7e7;color:#b42318}.em-steps li.fail{color:#b42318}.em-steps li.wait{opacity:.5}
+.em-sefin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:13px;border:1px solid #d9dee4;background:#fff}
+.em-sefin .dot{width:10px;height:10px;border-radius:50%;flex:none;background:#12a150;box-shadow:0 0 0 3px #e4f6e8}
+.em-sefin.off{background:#fff8eb;border-color:#f0d9a8}.em-sefin.off .dot{background:#d97706;box-shadow:0 0 0 3px #fdecc8}
+.em-empty{padding:18px;text-align:center;color:#7b8794;font-size:13px;border:1px dashed #d9dee4;border-radius:8px;margin-top:10px}
+#emAviso{position:fixed;left:50%;bottom:84px;transform:translate(-50%,140%);z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(640px,calc(100vw - 24px));
+  background:#fff;border:1px solid #bfe3c9;border-left:4px solid #12a150;border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:13.5px;transition:transform .3s}
+#emAviso.on{transform:translate(-50%,0)}#emAviso>div{flex:1 1 260px}
+@media (prefers-reduced-motion:reduce){#emAviso{transition:none}}
+
+#v-emis .em-stack .btn{white-space:nowrap}
 </style>
 <script>/* wasm_exec.js (Go) para o gerador oficial de DANFSe da Receita Federal */
 // Copyright 2018 The Go Authors. All rights reserved.
@@ -4728,13 +4743,13 @@ window.__botSugs=sugs;
 
 
 // ================= EMISSOR DE NFS-e NACIONAL (visão do contribuinte) =================
-const EMV=['emitir','guias','cert','acesso'];
+const EMV=['emitir','fila','guias','cert','acesso'];
 const emPad=(v,n)=>String(v).padStart(n,'0');
 const EMREF=N.find(n=>n.pdoc===CNPJ_C)||NC[0];
 const EM={logged:false,via:'',step:1,draft:null,regSim:'',guiasPagas:{},
   user:{nome:'RESPONSÁVEL DE DEMONSTRAÇÃO',cpf:'***.482.615-**',nivel:'Prata'},
   cert:{tit:people.get(CNPJ_C).toUpperCase()+':'+dig(CNPJ_C),ac:'AC Certificadora Exemplo RFB G5',serie:'2C19 E4A7 0D58 B3F1',ini:new Date(2025,11,31),fim:new Date(2026,11,31),fp:'0F:83:6A:D2:19:C4:7E:B5:20:9A:3D:E8:61:F7:04:BC'},
-  alert:{d:[60,30,15,7,1],c:{em:true,sms:false,wa:true}},log:[]};
+  alert:{d:[60,30,15,7,1],c:{em:true,sms:false,wa:true}},log:[],fila:[],sefinOff:false};
 const EM_HOJE=new Date(2026,11,8);
 const emD=d=>emPad(d.getDate(),2)+'/'+emPad(d.getMonth()+1,2)+'/'+d.getFullYear();
 const emP=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
@@ -4802,7 +4817,7 @@ function emNota(o,num,rnd){[o.inc,o.loc].forEach(x=>{if(x&&!IBGE[x]&&ALQ.idx&&AL
     vs:o.vs,bc:sn?0:t.b,aliq:sn?0:t.al,iss:sn?0:t.iss,ret:t.issRet?'Retido pelo Tomador':'Não Retido',vret:t.issRet,vliq:t.liq,deb:'-',tributo:'-',sdeb:'-',
     pend:EMREF.pend,pfone:EMREF.pfone,pemail:EMREF.pemail,tend:tom.end||['','','','',''],temail:o.em||'-',compReal:o.comp,sim:0,emissor:1,issSN:sn?t.iss:0};
   if(t.r)n.ibscbs={iop:t.r.iop,cct:t.r.cct,cst:t.r.ct.cst,v:t.ic};n.cInc=IBGE[n.minc]||'';n.cPrest=IBGE[n.mprest]||'';n.orig='L';n.inc='L';n.canc=false;n.retido=!!t.issRet;n.q=(n.pnome+' '+n.pdoc+' '+n.tnome+' '+n.tdoc+' '+n.num+' '+n.chave+' '+n.ctnd+' '+n.desc).toLowerCase();return n;}
-const emNext=()=>Math.max(...emMine().map(n=>+dig(n.num)||0))+1;
+const emNext=()=>Math.max(...emMine().map(n=>+dig(n.num)||0),...EM.fila.map(p=>p.num))+1;
 const EM_TRUST=`<div class="em-trust"><b>A NFS-e é emitida pelo Sistema Nacional NFS-e (Sefin Nacional).</b> O WebISS é um facilitador integrado: prepara a DPS, calcula os tributos, assina com o certificado da empresa e transmite pela API oficial, conforme o leiaute nacional. A nota autorizada vai para o Ambiente de Dados Nacional e pode ser conferida na Consulta Pública.</div>`;
 function emRegBar(){return `<div class="em-reg"><span>Regime no cadastro: <b>${esc(EMREF.simples)}</b></span><div class="seg sm" id="emReg"><button data-r="" class="${EM.regSim?'':'on'}">Usar o cadastro</button><button data-r="NO" class="${EM.regSim?'on':''}">Simular não optante</button></div></div>`;}
 function emBindReg(){document.querySelectorAll('#emReg button').forEach(b=>b.onclick=()=>{EM.regSim=b.dataset.r;render();toast(EM.regSim?'Simulando empresa não optante: ISS pela alíquota municipal, guia própria e IBS/CBS informativos.':'Voltou ao regime do cadastro.');});}
@@ -4840,8 +4855,8 @@ const _setMode=setMode;
 setMode=function(m){if(m==='con'&&!EM.logged){emLoginShow();return;}emLoginHide();_setMode(m);};
 
 // ---------- navegação ----------
-NAV.con.push(['emitir','✎','Emitir NFS-e'],['guias','$','Guias de ISS'],['cert','🔐','Certificado digital'],['acesso','👤','Acesso e segurança']);
-Object.assign(CRUMB,{emitir:'Emitir NFS-e',guias:'Guias de ISS',cert:'Certificado digital',acesso:'Acesso e segurança'});
+NAV.con.push(['emitir','✎','Emitir NFS-e'],['fila','⟳','DPS em contingência'],['guias','$','Guias de ISS'],['cert','🔐','Certificado digital'],['acesso','👤','Acesso e segurança']);
+Object.assign(CRUMB,{fila:'DPS em contingência',emitir:'Emitir NFS-e',guias:'Guias de ISS',cert:'Certificado digital',acesso:'Acesso e segurança'});
 const emSec=document.createElement('section');emSec.id='v-emis';emSec.className='hidden';document.getElementById('v-notas').after(emSec);
 const emCta=document.createElement('div');emCta.id='emCta';document.getElementById('v-con').prepend(emCta);
 const _show=show;
@@ -4850,7 +4865,7 @@ show=function(v){if(EMV.includes(v)){view=v;tabs.querySelectorAll('button').forE
 const _render=render;
 render=function(){if(MODE==='con'&&EMV.includes(view)){renderEm();emBadges();return;}_render();if(MODE==='con'){emBadges();emCtaR();}};
 function emBadges(){tabs.querySelectorAll('[data-b]').forEach(b=>{const v=b.dataset.b;if(!EMV.includes(v))return;let t='';
-  if(v==='cert'){const d=emDias();t=d+' d';b.classList.toggle('w',d<=30);}if(v==='guias'){const q=emGuias().filter(g=>g.st!=='Paga').length;t=q?String(q):'';b.classList.toggle('w',!!q);}b.textContent=t;b.style.display=t?'':'none';});}
+  if(v==='cert'){const d=emDias();t=d+' d';b.classList.toggle('w',d<=30);}if(v==='fila'){const q=EM.fila.filter(p=>p.st==='pendente').length;t=q?String(q):'';b.classList.toggle('w',!!q);}if(v==='guias'){const q=emGuias().filter(g=>g.st!=='Paga').length;t=q?String(q):'';b.classList.toggle('w',!!q);}b.textContent=t;b.style.display=t?'':'none';});}
 function emCtaR(){const d=emDias(),last=emMine().find(n=>!n.canc);
   emCta.innerHTML=`<div class="em-cta"><div><b>Emissor de NFS-e nacional</b><span>A nota é emitida no Sistema Nacional; o WebISS prepara, calcula e transmite.</span></div>
   <div class="em-row"><button class="btn primary" data-go="emitir">✎ Emitir NFS-e</button>${last?'<button class="btn" id="emLast">Emitir igual à última</button>':''}<button class="btn" data-go="guias">Guias de ISS</button>
@@ -4858,7 +4873,7 @@ function emCtaR(){const d=emDias(),last=emMine().find(n=>!n.canc);
   emCta.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(b.dataset.go);render();});
   const l=document.getElementById('emLast');if(l)l.onclick=()=>{EM.draft=emFromNota(last);show('emitir');render();};}
 function emFromNota(n){EM.step=2;return {doc:n.tdoc,nome:n.tnome,mun:n.tmun,em:n.temail==='-'?'':n.temail,cs:n.ctn,nbs:n.nbs,cct:n.ibscbs?n.ibscbs.cct:'',iop:n.ibscbs?n.ibscbs.iop:'',desc:n.desc,vs:n.vs,dsc:0,ret:n.retido,fed:false,loc:n.mprest,inc:n.minc,orig:n.num};}
-function renderEm(){({emitir:emEmitir,guias:emGuiasV,cert:emCertV,acesso:emAcessoV})[view]();}
+function renderEm(){({emitir:emEmitir,fila:emFilaV,guias:emGuiasV,cert:emCertV,acesso:emAcessoV})[view]();if(view==='emitir'||view==='fila')emSefinBar();}
 
 // ---------- emitir ----------
 function emEmitir(){const d=EM.draft||{doc:'',nome:'',mun:MUN,em:'',cs:EM_SERV[0].c,desc:'',vs:0,dsc:0,ret:false,fed:false,loc:MUN};const sn=emSN();
@@ -4952,14 +4967,14 @@ function emTransmit(o){const er=[];const dl=dig(o.doc).length;
   if(er.length){emModal('Corrija antes de emitir',`<p>O WebISS valida a DPS pelas regras do leiaute nacional antes de enviar, para evitar rejeição na Sefin Nacional.</p><ul>${er.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);return;}
   const t=emTax(o);const b=emModal('Emissão da NFS-e',`<dl class="em-dl"><dt>Tomador</dt><dd>${esc(o.nome)} · ${esc(o.docF)}</dd><dt>Serviço</dt><dd>${esc(o.cs)}</dd><dt>Valor</dt><dd>${fmtR(o.vs)} · ISS ${fmtR(t.iss)}${t.issRet?' (retido)':emSN()?' (no DAS)':''}</dd></dl>
    <ol class="em-steps" id="emSt">${['Validação pelas regras do leiaute nacional','Assinatura digital da DPS com o certificado A1 do cofre','Envio à Sefin Nacional (API do emissor nacional, mTLS)','NFS-e autorizada e registrada no ADN'].map((s,i)=>`<li><span class="ic">${i+1}</span><span>${s}</span></li>`).join('')}</ol><div id="emRes"></div>
-   <div class="em-row" id="emGoR"><button class="btn primary" id="emOk">Confirmar e transmitir</button><span class="em-hint">Depois de autorizada, a nota só muda por evento de cancelamento ou substituição.</span></div>`);
+   <div class="em-row" id="emGoR"><button class="btn primary" id="emOk">Confirmar e transmitir</button><span class="em-hint">Depois de autorizada, a nota só muda por evento de cancelamento ou substituição.</span></div>${EM_CONT}`);
   b.querySelector('#emOk').onclick=()=>{b.querySelector('#emGoR').remove();const L=[...b.querySelectorAll('#emSt li')];let i=0;
-   const step=()=>{if(i>0){L[i-1].className='ok';L[i-1].querySelector('.ic').textContent='✓';}if(i<L.length){L[i].className='run';i++;setTimeout(step,600);return;}
+   const step=()=>{if(i===3&&EM.sefinOff){emConting(o,b,L);return;}if(i>0){L[i-1].className='ok';L[i-1].querySelector('.ic').textContent='✓';}if(i<L.length){L[i].className='run';i++;setTimeout(step,600);return;}
     const n=emNota(o,emNext());N.unshift(n);NC.unshift(n);people.set(n.tdoc,n.tnome);emSave();if(!COMPS.includes(n.comp)){COMPS.push(n.comp);COMPS.sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));emSegComp();}
     emLog('Certificado usado: assinatura da DPS da NFS-e nº '+n.num);EM.draft=null;EM.step=1;
     b.querySelector('#emRes').innerHTML=`<div class="em-rec"><span class="em-pill ok">Autorizada pela Sefin Nacional</span><h3>NFS-e nº ${esc(n.num)}</h3><div class="em-hint">Chave de acesso</div><div class="em-chave">${esc(n.chave)}</div>
      <div class="em-row"><button class="btn" id="r1">XML</button><button class="btn" id="r2">DANFSe (PDF)</button><button class="btn" id="r3">Copiar chave</button><button class="btn" id="r5">Ver nas emitidas</button><button class="btn primary" id="r4">Emitir outra igual</button></div>
-     <p class="em-hint">${o.em?'O DANFSe será enviado para '+esc(o.em)+'. ':''}${emSN()?'O ISS desta nota entra no DAS do mês.':t.issRet?'O ISS será recolhido pelo tomador.':'O ISS desta nota entrou na guia da competência '+esc(n.comp)+'.'}</p></div>`;
+     ${EM_CONT}<p class="em-hint">${o.em?'O DANFSe será enviado para '+esc(o.em)+'. ':''}${emSN()?'O ISS desta nota entra no DAS do mês.':t.issRet?'O ISS será recolhido pelo tomador.':'O ISS desta nota entrou na guia da competência '+esc(n.comp)+'.'}</p></div>`;
     b.querySelector('#r1').onclick=()=>baixarLote([n],'xml');b.querySelector('#r2').onclick=()=>baixarLote([n],'pdf');b.querySelector('#r3').onclick=()=>emCopy(n.chave);
     b.querySelector('#r4').onclick=()=>{dlg.close();EM.draft=emFromNota(n);render();};b.querySelector('#r5').onclick=()=>{dlg.close();F.papel='E';buildPapel();fChave.value=n.chave;F.chave=n.chave;kCount.textContent='50 dígitos';show('cemit');render();};render();};step();};}
 function emSegComp(){segComp.innerHTML='<button data-v="" class="on">Todas</button>'+COMPS.map(c=>`<button data-v="${c}">${c}<small>${fmtN(SRC().filter(n=>n.comp===c).length)} notas</small></button>`).join('');segBind(segComp,'comp');syncSeg();}
@@ -5077,6 +5092,43 @@ async function emRFB(g){const d=dig(g('eDoc').value);const h=g('eTomH');h.innerH
    <div class="em-hint">Fonte: ${esc(r.fonte)}. Em produção: API Consulta CNPJ oficial, chamada pelo servidor do WebISS.</div></div>`;
   g('eNome').dispatchEvent(new Event('input'));}
 
+// ---- Contingência: DPS guardada quando a Sefin Nacional está instável, retransmitida quando o serviço volta ----
+const EM_CONT=`<div class="em-cont"><b>Se o Sistema Nacional NFS-e estiver instável</b> e a DPS não for convertida em NFS-e, o WebISS avisa na hora, guarda a DPS já assinada e a retransmite automaticamente quando o serviço voltar. Você acompanha tudo em <i>DPS em contingência</i> e recebe aviso quando a NFS-e for autorizada. Não emita a mesma nota de novo enquanto ela estiver na fila.</div>`;
+const emAgora=()=>{const d=new Date();return emD(EM_HOJE)+' '+emPad(d.getHours(),2)+':'+emPad(d.getMinutes(),2)+':'+emPad(d.getSeconds(),2);};
+const emIdDPS=num=>'DPS2800308'+'2'+dig(CNPJ_C)+'00001'+emPad(num,15);
+function emConting(o,b,L){L[1].className='ok';L[1].querySelector('.ic').textContent='✓';L[2].className='fail';L[2].querySelector('.ic').textContent='!';L[3].className='wait';
+  const num=emNext();const p={id:emIdDPS(num),num,o,t:emAgora(),tent:1,ult:emAgora(),st:'pendente',msg:'Sefin Nacional não respondeu (tempo de resposta esgotado)'};EM.fila.unshift(p);
+  emLog('Certificado usado: assinatura da DPS nº '+num+' (guardada em contingência)');EM.draft=null;EM.step=1;emSave();
+  b.querySelector('#emRes').innerHTML=`<div class="em-rec em-recw"><span class="em-pill warn">Sistema Nacional instável</span><h3>DPS nº ${num} guardada para retransmissão</h3>
+   <p>A Sefin Nacional não respondeu e esta DPS <b>ainda não é uma NFS-e</b>. Ela já foi validada e assinada com o seu certificado, e ficou guardada no WebISS com o identificador abaixo.</p><div class="em-chave">${p.id}</div>
+   <ul class="em-ul"><li>O WebISS tenta de novo automaticamente, a cada minuto, até a Sefin voltar.</li><li>Antes de reenviar, consulta a Sefin pelo identificador da DPS: se ela já tiver virado NFS-e, só traz a nota, sem duplicar.</li><li>Quando a NFS-e for autorizada, você recebe o aviso aqui${o.em?' e o tomador recebe o DANFSe em '+esc(o.em):''}.</li><li>Não emita a mesma nota de novo enquanto ela estiver na fila.</li></ul>
+   <div class="em-row"><button class="btn primary" id="rf1">Ver DPS em contingência</button><button class="btn" id="rf2">Emitir outra nota</button></div></div>`;
+  b.querySelector('#rf1').onclick=()=>{dlg.close();show('fila');render();};b.querySelector('#rf2').onclick=()=>{dlg.close();show('emitir');render();};render();}
+function emRetry(manual){const P=EM.fila.filter(p=>p.st==='pendente');if(!P.length)return;
+  if(EM.sefinOff){P.forEach(p=>{p.tent++;p.ult=emAgora();});emSave();if(manual)toast('A Sefin Nacional continua sem responder. As DPS seguem guardadas e o WebISS tenta de novo em 1 minuto.',6000);if(view==='fila')render();return;}
+  const ok=[];P.forEach(p=>{p.tent++;p.ult=emAgora();const n=emNota(p.o,p.num);n.conting=1;n.dpsId=p.id;N.unshift(n);NC.unshift(n);people.set(n.tdoc,n.tnome);
+    if(!COMPS.includes(n.comp)){COMPS.push(n.comp);COMPS.sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));try{emSegComp();}catch(e){}}
+    p.st='convertida';p.chave=n.chave;p.msg='Autorizada pela Sefin Nacional em '+p.ult;ok.push(p.num);emLog('DPS nº '+p.num+' retransmitida e convertida em NFS-e','WebISS (retransmissão)');});
+  emSave();emAviso(`<b>Sistema Nacional restabelecido.</b> ${ok.length===1?'A DPS nº '+ok[0]+' foi convertida':'As DPS nº '+ok.join(', ')+' foram convertidas'} em NFS-e e já estão nas suas notas emitidas.`);render();}
+function emAviso(h){let a=document.getElementById('emAviso');if(!a){a=document.createElement('div');a.id='emAviso';document.body.appendChild(a);}a.innerHTML=`<div>${h}</div><button class="btn" id="emAvF">Ver DPS em contingência</button><button class="btn" id="emAvX" aria-label="Fechar">✕</button>`;a.className='on';
+  a.querySelector('#emAvF').onclick=()=>{a.className='';show('fila');render();};a.querySelector('#emAvX').onclick=()=>{a.className='';};}
+setInterval(()=>{if(EM.logged)emRetry(false);},60000);
+function emSefinBar(){const off=EM.sefinOff,q=EM.fila.filter(p=>p.st==='pendente').length;const d=document.createElement('div');d.className='em-sefin '+(off?'off':'on');
+  d.innerHTML=`<span class="dot"></span><span><b>Sefin Nacional: ${off?'instável, sem resposta':'disponível'}</b>${q?` · ${q} DPS aguardando retransmissão`:''}</span><span style="flex:1"></span><button class="btn" id="emSfT">${off?'Simular retorno do serviço':'Simular instabilidade'}</button>`;
+  emSec.prepend(d);d.querySelector('#emSfT').onclick=()=>{EM.sefinOff=!off;emSave();if(off){render();setTimeout(()=>emRetry(false),1500);}else{toast('Simulação: a Sefin Nacional deixou de responder. Novas emissões vão para a fila de contingência.',6000);render();}};}
+function emFilaV(){const F_=EM.fila;const pend=F_.filter(p=>p.st==='pendente');
+  emSec.innerHTML=`<div class="lc"><h3 class="em-h">DPS em contingência</h3>
+   <p class="em-hint">Quando o Sistema Nacional NFS-e não responde, a DPS validada e assinada fica guardada aqui e é retransmitida automaticamente a cada minuto. Antes de reenviar, o WebISS consulta a Sefin pelo identificador da DPS para nunca gerar nota em duplicidade. Uma DPS só vira NFS-e quando a Sefin autoriza.</p>
+   <div class="em-row">${pend.length?`<button class="btn primary" id="emRt">Retransmitir agora (${pend.length})</button>`:''}</div>
+   ${F_.length?`<div class="em-scroll"><table class="lean em-stack"><thead><tr><th>DPS</th><th>Tomador</th><th>Competência</th><th class="num">Valor</th><th>Guardada em</th><th class="num">Tentativas</th><th>Situação</th><th></th></tr></thead><tbody>${F_.map((p,i)=>`<tr>
+     <td>nº ${p.num}<div class="em-hint">${p.id.slice(0,20)}…</div></td><td>${esc(p.o.nome)}<div class="em-hint">${esc(p.o.docF)}</div></td><td>${esc(p.o.comp)}</td><td class="num">${fmtR(p.o.vs)}</td><td>${p.t}</td><td class="num">${p.tent}</td>
+     <td>${p.st==='pendente'?'<span class="em-pill warn">Aguardando retransmissão</span>':p.st==='convertida'?'<span class="em-pill ok">Convertida em NFS-e</span>':'<span class="em-pill">Descartada</span>'}<div class="em-hint">${esc(p.msg)}</div></td>
+     <td>${p.st==='convertida'?`<button class="btn" data-ver="${i}">Ver NFS-e</button>`:p.st==='pendente'?`<button class="btn" data-dsc="${i}">Descartar</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="em-empty">Nenhuma DPS em contingência. Quando a Sefin Nacional ficar instável durante uma emissão, a DPS aparece aqui até virar NFS-e.</div>'}</div>
+   <div class="lc"><h3 class="em-h">Como funciona</h3><ol class="em-ol"><li>O WebISS valida a DPS pelas regras nacionais e assina com o certificado do cofre.</li><li>Se a Sefin não responder, a DPS fica guardada com o seu identificador e o número reservado, e você é avisado na tela.</li><li>A cada minuto o WebISS verifica o serviço. Quando ele volta, consulta a DPS pelo identificador e só reenvia se ela ainda não tiver virado NFS-e.</li><li>Autorizada a NFS-e, ela entra nas suas notas emitidas e nas guias, e você recebe o aviso.</li><li>Se preferir não emitir, descarte a DPS pendente: nada foi enviado ao Sistema Nacional.</li></ol></div>`;
+  const rt=document.getElementById('emRt');if(rt)rt.onclick=()=>emRetry(true);
+  emSec.querySelectorAll('[data-ver]').forEach(x=>x.onclick=()=>{const p=F_[+x.dataset.ver];F.papel='E';buildPapel();fChave.value=p.chave;F.chave=p.chave;kCount.textContent='50 dígitos';show('cemit');render();});
+  emSec.querySelectorAll('[data-dsc]').forEach(x=>x.onclick=()=>{const p=F_[+x.dataset.dsc];const b=emModal('Descartar DPS nº '+p.num,`<p>A DPS será descartada e não será enviada ao Sistema Nacional. Use quando a nota não for mais necessária ou quando quiser refazê-la com outros dados.</p><div class="em-row"><button class="btn primary" id="emDk">Descartar DPS</button><button class="btn" id="emDc">Manter na fila</button></div>`);
+    b.querySelector('#emDk').onclick=()=>{p.st='descartada';p.msg='Descartada por '+EM.user.nome+' em '+emAgora();emLog('DPS nº '+p.num+' descartada da contingência');emSave();dlg.close();render();};b.querySelector('#emDc').onclick=()=>dlg.close();});}
 // ---- Seis NFS-e de demonstração já emitidas pelo emissor na competência 12/2026 ----
 (function emSeed(){const T=EM_TOMS.filter(t=>dig(t.doc).length===14).slice(0,4).concat(EM_TOMS.filter(t=>dig(t.doc).length===11).slice(0,2));
   const tom=i=>T[i%T.length]||EM_TOMS[i%EM_TOMS.length];const S=EM_SERV.slice(0,12);const pick=[0,1,2,3,4,5].map(i=>S[i%S.length]);
@@ -5090,7 +5142,7 @@ async function emRFB(g){const d=dig(g('eDoc').value);const h=g('eTomH');h.innerH
 const EMLS='webiss-emissor-notas-v1';
 function emSave(){try{const c=Object.assign({},EM.cert,{ini:+EM.cert.ini,fim:+EM.cert.fim});
   localStorage.setItem(EMLS,JSON.stringify({v:2,notas:N.filter(n=>n.emissor&&!n.seed),canc:N.filter(n=>n.canc&&n.sit==='Cancelada').map(n=>n.chave),gp:EM.guiasPagas,
-    cert:c,alert:EM.alert,log:EM.log.slice(0,300),draft:EM.draft,step:EM.step,regSim:EM.regSim}));}catch(e){}}
+    cert:c,alert:EM.alert,log:EM.log.slice(0,300),draft:EM.draft,step:EM.step,regSim:EM.regSim,fila:EM.fila,sefinOff:EM.sefinOff}));}catch(e){}}
 // grava a cada mudança de tela, alteração de campo e ao sair da página
 window.addEventListener('pagehide',emSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)emSave();});
 document.addEventListener('change',()=>setTimeout(emSave,0),true);let emSvT=0;document.addEventListener('input',()=>{clearTimeout(emSvT);emSvT=setTimeout(emSave,600);},true);
@@ -5101,7 +5153,7 @@ document.addEventListener('change',()=>setTimeout(emSave,0),true);let emSvT=0;do
     N.unshift(n);NC.unshift(n);people.set(n.tdoc,n.tnome);if(!COMPS.includes(n.comp))COMPS.push(n.comp);novas++;});
   const cs=new Set(d.canc||[]);N.forEach(n=>{if(cs.has(n.chave)){n.sit='Cancelada';n.canc=true;}});Object.assign(EM.guiasPagas,d.gp||{});
   if(d.cert&&d.cert.fim){Object.assign(EM.cert,d.cert,{ini:new Date(d.cert.ini),fim:new Date(d.cert.fim)});}if(d.alert)EM.alert=d.alert;if(Array.isArray(d.log))EM.log=d.log;
-  if(d.draft){EM.draft=d.draft;EM.step=d.step||1;}if(d.regSim!=null)EM.regSim=d.regSim;
+  if(d.draft){EM.draft=d.draft;EM.step=d.step||1;}if(d.regSim!=null)EM.regSim=d.regSim;if(Array.isArray(d.fila))EM.fila=d.fila;EM.sefinOff=!!d.sefinOff;
   if(novas){COMPS.sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));try{emSegComp();}catch(e){}}})();
 
 // ---- Grupo IBSCBS no XML (leiaute NFS-e nacional / RTC) ----

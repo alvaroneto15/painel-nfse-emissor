@@ -5,5 +5,7 @@ Protótipo navegável com dados anonimizados. Abra `index.html` ou o link do Git
 - Visão Município e portal do contribuinte
 - Login gov.br (simulado), emissão de DPS/NFS-e pelo Sistema Nacional (simulada), guias de ISS, cofre do certificado A1
 - Consulta de CNPJ por API pública (BrasilAPI / CNPJ.ws)
+- DANFSe gerado pelo gerador oficial da Receita Federal ([calculadora-rtc-gerador-danfse](https://github.com/receitafederal/calculadora-rtc-gerador-danfse), licença MIT), compilado para WebAssembly (`danfse.wasm`)
+- Tabelas NBS × cClassTrib × cIndOp e regra de base IBS/CBS da NFS-e extraídas da calculadora oficial ([calculadora-rtc-regime-regular](https://github.com/receitafederal/calculadora-rtc-regime-regular), MIT)
 
 Nenhuma DPS é transmitida e nenhum certificado real é lido.

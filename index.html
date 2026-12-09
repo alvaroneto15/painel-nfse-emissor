@@ -4794,7 +4794,7 @@ function emTax(o){const b=Math.max(0,o.vs-(o.dsc||0));let al,font;
   const iss=emHE(b*al/100);const r=emRtc(o);const ic=emSN()?null:emIbsCbs(Object.assign({base0:b},o),iss,r);const cbs=ic?ic.vCBS:0,ibs=ic?ic.vIBS:0;
   const pj=dig(o.doc).length===14;const fed=o.fed&&pj&&!emSN()?{ir:Math.round(b*1.5)/100,csrf:Math.round(b*4.65)/100}:{ir:0,csrf:0};
   const issRet=o.ret&&pj?iss:0;return {b,al,font,iss,issRet,cbs,ibs,ic,r,fed,liq:Math.round((o.vs-(o.dsc||0)-issRet-fed.ir-fed.csrf)*100)/100};}
-function emNota(o,num){[o.inc,o.loc].forEach(x=>{if(x&&!IBGE[x]&&ALQ.idx&&ALQ.idx.r[x])IBGE[x]=ALQ.idx.r[x];});const t=emTax(o);const sn=emSN();const [m,y]=o.comp.split('/');const ch='2800308'+'2'+'2'+dig(CNPJ_C)+emPad(num,13)+y.slice(2)+m+emPad(Math.floor(Math.random()*1e9),9);
+function emNota(o,num,rnd){[o.inc,o.loc].forEach(x=>{if(x&&!IBGE[x]&&ALQ.idx&&ALQ.idx.r[x])IBGE[x]=ALQ.idx.r[x];});const t=emTax(o);const sn=emSN();const [m,y]=o.comp.split('/');const ch='2800308'+'2'+'2'+dig(CNPJ_C)+emPad(num,13)+y.slice(2)+m+emPad(rnd!=null?rnd:Math.floor(Math.random()*1e9),9);
   const dv=ch.split('').reduce((s,d,i)=>s+ +d*(i%8+2),0)%10;const tom=EM_TOMS.find(x=>x.doc===o.docF)||{};
   const n={chave:ch+dv,num:String(num),sit:'Normal',comp:o.comp,emis:'08/12/2026',pdoc:CNPJ_C,pim:EMREF.pim,pnome:EMREF.pnome,pmun:EMREF.pmun,
     simples:sn?EMREF.simples:'Não Optante',cad:'Sim',regime:sn?EMREF.regime:'SOBRE MOVIMENTO MENSAL',tdoc:o.docF,tnome:o.nome,tmun:o.mun,mprest:o.loc,minc:o.inc||MUN,
@@ -4936,7 +4936,7 @@ function emEmitir(){const d=EM.draft||{doc:'',nome:'',mun:MUN,em:'',cs:EM_SERV[0
   g('eDoc').addEventListener('change',()=>{const t=EM_TOMS.find(x=>dig(x.doc)===dig(g('eDoc').value));if(t){g('eNome').value=t.nome;g('eMun').value=t.mun;g('eEm').value=t.em==='-'?'':t.em;g('eTomH').textContent='Cliente encontrado nas suas notas anteriores.';}else if(dig(g('eDoc').value).length===14)emRFB(g);else if(dig(g('eDoc').value).length===11)g('eTomH').textContent='CPF novo: preencha nome e endereço. A consulta de CPF na Receita exige convênio próprio.';upd();});
   const setStep=k=>{EM.step=Math.max(1,Math.min(4,k));emSec.querySelectorAll('.em-st').forEach(p=>p.classList.toggle('hidden',+p.dataset.p!==EM.step));emSec.querySelectorAll('.em-wz button').forEach(b=>b.classList.toggle('on',+b.dataset.st===EM.step));g('emAnt').disabled=EM.step===1;g('emPro').classList.toggle('hidden',EM.step===4);};
   emSec.querySelectorAll('.em-wz button').forEach(b=>b.onclick=()=>setStep(+b.dataset.st));g('emAnt').onclick=()=>setStep(EM.step-1);g('emPro').onclick=()=>setStep(EM.step+1);setStep(EM.step);
-  g('emRas').onclick=()=>toast('Rascunho salvo (simulação).');
+  g('emRas').onclick=()=>{EM.draft=read();emSave();toast('Rascunho salvo neste navegador. Ele volta quando você abrir o emissor de novo.');};
   const load=n=>{if(!n){toast('NFS-e não encontrada entre as suas notas emitidas.');return;}EM.draft=emFromNota(n);emEmitir();toast('Dados da NFS-e nº '+esc(n.num)+' carregados.');};
   g('emCU').onclick=()=>load(ult[0]);g('emCNb').onclick=()=>load(ult.find(n=>dig(n.num)===dig(g('emCN').value)));g('emCTb').onclick=()=>load(ult.find(n=>dig(n.tdoc)===dig(g('emCT').value)));
   const lp=g('emLimpa');if(lp)lp.onclick=()=>{EM.draft=null;EM.step=1;emEmitir();};
@@ -5046,7 +5046,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.em-stack td
 NAV.con.push(['sair','⎋','Sair']);CRUMB.sair='Sair';
 const emOutB=document.querySelector('.topbar button[title="Sair"]');if(emOutB){emOutB.id='emOut';emOutB.innerHTML='🔒 <span>Sair</span>';emOutB.title='Sair do sistema';emOutB.onclick=()=>emLogout();}
 function emLogout(){if(MODE!=='con'||!EM.logged){toast('Na visão Município o login é o do WebISS. Para testar o login do contribuinte, clique em <b>Contribuinte</b>.');return;}
-  emLog('Logout');EM.logged=false;EM.via='';EM.draft=null;EM.step=1;EM.regSim='';SEL.clear();if(dlg.open)dlg.close();closeDrill();
+  emLog('Logout');EM.logged=false;EM.via='';EM.regSim='';SEL.clear();if(dlg.open)dlg.close();closeDrill();
   fChave.value='';F.chave='';kCount.textContent='';segProf.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m==='con'));
   tuserN.textContent='Nenhum usuário conectado';emLoginShow();window.scrollTo(0,0);toast('Você saiu do portal do contribuinte. Entre de novo para continuar.');}
 const _show2=show;show=function(v){if(v==='sair'){emLogout();return;}_show2(v);};
@@ -5077,14 +5077,31 @@ async function emRFB(g){const d=dig(g('eDoc').value);const h=g('eTomH');h.innerH
    <div class="em-hint">Fonte: ${esc(r.fonte)}. Em produção: API Consulta CNPJ oficial, chamada pelo servidor do WebISS.</div></div>`;
   g('eNome').dispatchEvent(new Event('input'));}
 
+// ---- Seis NFS-e de demonstração já emitidas pelo emissor na competência 12/2026 ----
+(function emSeed(){const T=EM_TOMS.filter(t=>dig(t.doc).length===14).slice(0,4).concat(EM_TOMS.filter(t=>dig(t.doc).length===11).slice(0,2));
+  const tom=i=>T[i%T.length]||EM_TOMS[i%EM_TOMS.length];const S=EM_SERV.slice(0,12);const pick=[0,1,2,3,4,5].map(i=>S[i%S.length]);
+  const V=[[1850,0,false,'01/12/2026'],[4200,200,true,'02/12/2026'],[780.5,0,false,'03/12/2026'],[12500,0,true,'04/12/2026'],[2390.9,90.9,false,'05/12/2026'],[6100,0,false,'07/12/2026']];
+  const D=['Serviço mensal conforme contrato','Etapa 1 de 3 conforme proposta aprovada','Atendimento avulso','Etapa 2 de 4 conforme proposta aprovada','Serviço referente ao pedido nº 1187','Pacote de 20 horas técnicas'];
+  let num=emNext();V.forEach((v,i)=>{const t=tom(i),sv=pick[i];if(!t||!sv)return;
+    const o={doc:t.doc,docF:t.doc,nome:t.nome,em:t.em==='-'?'':t.em,mun:t.mun,cs:sv.c,loc:MUN,inc:MUN,comp:'12/2026',desc:(sv.d||'').replace(/\.$/,'').slice(0,160)+'. '+D[i].split(',')[0].replace('Suporte técnico mensal','Serviço mensal')+'.',vs:v[0],dsc:v[1],ret:v[2]&&dig(t.doc).length===14,fed:false};
+    const n=emNota(o,num,100000000+num*7919);n.emis=v[3];n.seed=1;N.unshift(n);NC.unshift(n);people.set(n.tdoc,n.tnome);num++;});
+  if(!COMPS.includes('12/2026')){COMPS.push('12/2026');COMPS.sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));try{emSegComp();}catch(e){}}})();
 // ---- Persistência no navegador: notas emitidas, cancelamentos e guias pagas sobrevivem a recargas e novas versões ----
 const EMLS='webiss-emissor-notas-v1';
-function emSave(){try{localStorage.setItem(EMLS,JSON.stringify({v:1,notas:N.filter(n=>n.emissor),canc:N.filter(n=>n.canc&&!n.emissor&&n.sit==='Cancelada').map(n=>n.chave),gp:EM.guiasPagas}));}catch(e){}}
-(function emRestore(){let d=null;try{d=JSON.parse(localStorage.getItem(EMLS)||'null');}catch(e){}if(!d||!Array.isArray(d.notas))return;
+function emSave(){try{const c=Object.assign({},EM.cert,{ini:+EM.cert.ini,fim:+EM.cert.fim});
+  localStorage.setItem(EMLS,JSON.stringify({v:2,notas:N.filter(n=>n.emissor&&!n.seed),canc:N.filter(n=>n.canc&&n.sit==='Cancelada').map(n=>n.chave),gp:EM.guiasPagas,
+    cert:c,alert:EM.alert,log:EM.log.slice(0,300),draft:EM.draft,step:EM.step,regSim:EM.regSim}));}catch(e){}}
+// grava a cada mudança de tela, alteração de campo e ao sair da página
+window.addEventListener('pagehide',emSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)emSave();});
+document.addEventListener('change',()=>setTimeout(emSave,0),true);let emSvT=0;document.addEventListener('input',()=>{clearTimeout(emSvT);emSvT=setTimeout(emSave,600);},true);
+{const r1=render;render=function(){r1.apply(this,arguments);emSave();};}
+(function emRestore(){let d=null;try{d=JSON.parse(localStorage.getItem(EMLS)||'null');}catch(e){}if(!d)return;d.notas=Array.isArray(d.notas)?d.notas:[];
   const have=new Set(N.map(n=>n.chave));let novas=0;
   d.notas.slice().reverse().forEach(n=>{if(!n||!n.chave||have.has(n.chave))return;if(n.minc&&n.cInc&&!IBGE[n.minc])IBGE[n.minc]=n.cInc;if(n.mprest&&n.cPrest&&!IBGE[n.mprest])IBGE[n.mprest]=n.cPrest;
     N.unshift(n);NC.unshift(n);people.set(n.tdoc,n.tnome);if(!COMPS.includes(n.comp))COMPS.push(n.comp);novas++;});
   const cs=new Set(d.canc||[]);N.forEach(n=>{if(cs.has(n.chave)){n.sit='Cancelada';n.canc=true;}});Object.assign(EM.guiasPagas,d.gp||{});
+  if(d.cert&&d.cert.fim){Object.assign(EM.cert,d.cert,{ini:new Date(d.cert.ini),fim:new Date(d.cert.fim)});}if(d.alert)EM.alert=d.alert;if(Array.isArray(d.log))EM.log=d.log;
+  if(d.draft){EM.draft=d.draft;EM.step=d.step||1;}if(d.regSim!=null)EM.regSim=d.regSim;
   if(novas){COMPS.sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')));try{emSegComp();}catch(e){}}})();
 
 // ---- Grupo IBSCBS no XML (leiaute NFS-e nacional / RTC) ----

@@ -5846,6 +5846,41 @@ emLoginShow=function(){_emLoginShowDS();const lg=emLogin.querySelector('.em-logo
 const _emLStartDS=emLStart;
 emLStart=function(){_emLStartDS();emLf.insertAdjacentHTML('afterbegin','<h2>Acesse o portal</h2><p class="em-hint" style="margin:0 0 6px">Emita e acompanhe suas NFS-e do Sistema Nacional.</p>');};
 
+// ============ Quadros (KPIs) clicáveis: cada quadro leva à tela com os dados que ele resume ============
+// Só navegação: usa os mesmos botões do menu e mantém a competência e os filtros já escolhidos.
+(function(){
+  const st=document.createElement('style');
+  st.textContent='.k[role=button]{cursor:pointer}.k[role=button] .kl::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);opacity:.35;transition:opacity .15s}.k[role=button]:hover .kl::after,.k[role=button]:focus-visible .kl::after{opacity:.9}'+
+    '@keyframes kflash{0%,100%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 3px var(--brand-400,#5b8ef4)}}.kflash{animation:kflash 1.6s ease 1}@media (prefers-reduced-motion:reduce){.kflash{animation:none;outline:2px solid var(--brand-400,#5b8ef4)}}';
+  document.head.appendChild(st);
+  const go=(v,pre)=>{if(pre)pre();const b=tabs.querySelector('button[data-v="'+v+'"]');if(b)b.click();};
+  const toRank=id=>{const el=document.getElementById(id);if(!el)return;el.dataset.open='1';render();
+    const e=document.getElementById(id);e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.remove('kflash');void e.offsetWidth;e.classList.add('kflash');};
+  // filtro de retenção aplicado pelo quadro vale só na lista de NFS-e tomadas: ao sair dela, é desfeito
+  let kRet=false;const setRet=v=>{F.ret=v;const s=document.getElementById('fRet');if(s)s.value=v;};
+  const ret=()=>{setRet('Retido pelo Tomador');kRet=true;};
+  const _showK=show;show=function(v){if(kRet&&v!=='ctom'){kRet=false;if(F.ret==='Retido pelo Tomador')setRet('');}return _showK.apply(this,arguments);};
+  const MAP={
+    'Valor dos serviços':[()=>go('notas'),'Ver as NFS-e na consulta'],
+    'NFS-e emitidas':[()=>go(MODE==='mun'?'notas':'cemit'),'Ver as NFS-e emitidas'],
+    'Prestadores ativos':[()=>toRank('rkP'),'Ver o ranking de prestadores'],
+    'Faturamento':[()=>go('cemit'),'Ver as NFS-e emitidas'],
+    'Valor médio por nota':[()=>go('cemit'),'Ver as NFS-e emitidas'],
+    'Tomadores atendidos':[()=>toRank('cRkT'),'Ver o ranking de tomadores'],
+    'Serviços tomados':[()=>go('ctom'),'Ver as NFS-e tomadas'],
+    'NFS-e tomadas':[()=>go('ctom'),'Ver as NFS-e tomadas'],
+    'ISS retido (a recolher)':[()=>go('ctom',ret),'Ver as NFS-e tomadas com ISS retido'],
+    'Prestadores contratados':[()=>toRank('cRkT'),'Ver o ranking de prestadores']};
+  const _kpiRowK=kpiRow;
+  kpiRow=function(el,defs,...r){
+    const d2=defs.map(d=>d.drill||!MAP[d.l]?d:Object.assign({},d,{drill:MAP[d.l][0],hint:MAP[d.l][1]}));
+    const out=_kpiRowK.call(this,el,d2,...r);
+    el.querySelectorAll('.k[role=button]').forEach(k=>{const d=d2[+k.dataset.i];if(!d)return;k.tabIndex=0;
+      const h=d.hint||'Ver detalhes';k.title=h+(F.comp?' · competência '+F.comp:'');k.setAttribute('aria-label',d.l+': '+h);
+      k.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.drill();}};});
+    return out;};
+})();
+
 buildPapel();buildNav();show('mun');render();
 </script>
 </body>

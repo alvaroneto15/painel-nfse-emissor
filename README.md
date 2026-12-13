@@ -14,4 +14,4 @@ Nenhuma DPS é transmitida e nenhum certificado real é lido.
 ## Modelos
 
 - **Modelo atual (identidade visual v2):** `index.html` na raiz.
-- **Modelo WebISS (layout do sistema mãe):** `webiss/index.html`, em construção. Usa os mesmos `danfse.wasm` e `aliq/` da raiz e compartilha os dados salvos no navegador com o modelo atual.
+- **Modelo WebISS (layout do sistema mãe):** `webiss/index.html` (cabeçalho verde, menu lateral cinza, painéis, tabelas e emissor no padrão Gestão ISS). O tema fica em `webiss/tema-webiss.css` e `webiss/tema-webiss.js`, embutidos na página. Usa os mesmos `danfse.wasm` e `aliq/` da raiz e compartilha os dados salvos no navegador com o modelo atual.

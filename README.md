@@ -10,3 +10,8 @@ Protótipo navegável com dados anonimizados. Abra `index.html` ou o link do Git
 - Tabelas NBS × cClassTrib × cIndOp e regra de base IBS/CBS da NFS-e extraídas da calculadora oficial ([calculadora-rtc-regime-regular](https://github.com/receitafederal/calculadora-rtc-regime-regular), MIT)
 
 Nenhuma DPS é transmitida e nenhum certificado real é lido.
+
+## Modelos
+
+- **Modelo atual (identidade visual v2):** `index.html` na raiz.
+- **Modelo WebISS (layout do sistema mãe):** `webiss/index.html` (cabeçalho verde, menu lateral cinza, painéis, tabelas e emissor no padrão Gestão ISS). O tema fica em `webiss/tema-webiss.css` e `webiss/tema-webiss.js`, embutidos na página. Usa os mesmos `danfse.wasm` e `aliq/` da raiz e compartilha os dados salvos no navegador com o modelo atual.

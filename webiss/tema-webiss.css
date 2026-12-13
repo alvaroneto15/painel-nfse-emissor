@@ -1,0 +1,398 @@
+/* =====================================================================
+   Tema WebISS (modelo 2) — identidade visual do sistema mãe Gestão ISS / WebISS
+   Camada só de aparência, aplicada por cima do design v2. Não muda regras,
+   cálculos, filtros, emissão, persistência nem downloads.
+   Cores e medidas tiradas da gravação de tela do WebISS (13/12/2026).
+   ===================================================================== */
+:root{
+  --ws-green:#228650;      /* cabeçalho */
+  --ws-green-btn:#2bb167;  /* botões do cabeçalho */
+  --ws-green-dk:#1f7244;   /* botão principal (Buscar) */
+  --ws-green-tab:#407347;  /* aba/passo ativo */
+  --ws-text:#333;--ws-text-2:#666;--ws-text-3:#999;
+  --ws-line:#ddd;--ws-line-2:#e5e5e5;--ws-panel-h:#f5f5f5;--ws-side:#f9f9f9;--ws-side-sub:#efefef;--ws-th:#e7e7e7;
+  /* marca remapeada para verde */
+  --brand-50:#eef7f1;--brand-100:#d6ecdd;--brand-200:#b2dbc0;--brand-300:#84c49b;--brand-400:#4ea672;
+  --brand-500:#2b9659;--brand-600:#228650;--brand-700:#1f7244;--brand-800:#1a5e39;--brand-900:#154a2e;
+  --n-25:#fcfcfc;--n-50:#f7f7f7;--n-100:#f0f0f0;--n-150:#e8e8e8;--n-200:#cccccc;--n-300:#bbbbbb;
+  --n-400:#999999;--n-500:#777777;--n-600:#555555;--n-700:#444444;--n-800:#333333;--n-900:#222222;
+  --app-bg:#ffffff;--card:#ffffff;--line:var(--ws-line);--line-2:#eeeeee;
+  --side-bg:var(--ws-side);--side-bg-2:var(--ws-side);--side-tx:#555;--side-tx-h:#222;--side-line:#e7e7e7;
+  --r-xs:2px;--r-sm:3px;--r-md:3px;--r-lg:3px;--r-xl:4px;
+  --sh-xs:none;--sh-sm:none;--sh-md:0 1px 3px rgba(0,0,0,.12);--sh-lg:0 4px 14px rgba(0,0,0,.22);
+  --ring:0 0 0 2px rgba(34,134,80,.18);
+  --side-w:258px;--top-h:46px;
+  --bar:#3a9d63;--bar-2:#f0ad4e;--bar-3:#5bc0de;--warn:#f0ad4e;--crit:#d9534f;--good:#2b9659;
+  --ok:#3c9a5a;--ok-50:#dff0d8;--ok-700:#3c763d;
+  --wa:#c27803;--wa-50:#fcf8e3;--wa-200:#faebcc;--wa-700:#8a6d3b;
+  --er:#d9534f;--er-50:#f2dede;--er-700:#a94442;
+}
+html,body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{font-size:13px;line-height:1.42857;letter-spacing:0;font-feature-settings:normal;background:#fff;color:var(--ws-text)}
+b,strong{font-weight:bold}
+::selection{background:#cde7d6;color:#000}
+svg.i{stroke-width:2;width:16px;height:16px}
+:focus-visible{box-shadow:var(--ring)!important;border-radius:2px}
+*::-webkit-scrollbar-thumb{background:#c4c4c4}
+
+/* ---------------- Cabeçalho verde ---------------- */
+.topbar{height:var(--top-h);background:var(--ws-green);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;box-shadow:none;padding:0 8px 0 0;gap:6px}
+.brand{width:var(--side-w);background:transparent;border-bottom:0;padding:0 10px 0 14px;gap:10px;color:#fff}
+.brand .logo{width:auto;height:auto;background:transparent;box-shadow:none;border-radius:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1;
+  font:700 27px/0.9 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.5px;color:#fff;padding-top:7px}
+.brand .logo::before{content:"GESTÃO";font-size:7.5px;font-weight:600;letter-spacing:.5px;margin:0 0 1px 1px;opacity:.9}
+.brand .bt span{font-size:14px;font-weight:bold;color:#fff;gap:5px}
+.brand .bt em{border:0;padding:0;font-size:9px;color:#d8efe1;font-weight:bold;line-height:1}
+.brand .bt small{color:#d8efe1;font-size:10.5px;font-weight:normal}
+.tbtn{background:var(--ws-green-btn);color:#fff;border:0;border-radius:3px;height:31px;min-width:31px;padding:0 9px;font-size:13px;font-weight:normal;font-style:normal}
+.tbtn:hover{background:#28a35f;color:#fff}
+.tbtn svg.i{width:17px;height:17px}
+#menuBtn{margin-left:4px;color:#fff;width:38px}
+#menuBtn.on{background:#1d7445;color:#fff}
+.tdiv{background:rgba(255,255,255,.25);height:22px}
+.prof{color:#e3f3e9;font-size:11.5px;font-weight:normal}
+.prof .seg{background:#1d7445;border:0;border-radius:3px;padding:2px}
+.prof .seg button,.prof .seg button:first-child{height:27px;color:#e3f3e9;border-radius:2px;font-weight:normal;font-size:12px;padding:0 10px}
+.prof .seg button:hover{background:rgba(255,255,255,.12);color:#fff}
+.prof .seg button.on{background:#fff;color:var(--ws-green);box-shadow:none;font-weight:bold}
+.tuser{background:#fff;border:1px solid #ccc;border-radius:2px;height:28px;padding:0 26px 0 8px;color:#555;font-size:12px;font-weight:normal;text-transform:uppercase;max-width:420px;min-width:260px;position:relative}
+.tuser::before,.tuser .av{display:none!important}
+.tuser span.car{position:absolute;right:0;top:0;bottom:0;width:20px;border-left:1px solid #ddd;background:#f3f3f3;display:grid;place-items:center}
+.tuser span.car::after{width:0;height:0;border:4px solid transparent;border-top:5px solid #888;border-bottom:0;transform:none}
+#emOut{background:var(--ws-green-btn);color:#fff;min-width:31px}
+#emOut:hover{background:#c9302c;color:#fff}
+
+/* ---------------- Menu lateral cinza ---------------- */
+.layout{background:#fff}
+aside{background:var(--ws-side);border-right:1px solid #e3e3e3;color:#555;scrollbar-color:#c4c4c4 transparent}
+aside .srch{padding:8px 8px 8px;border-bottom:1px solid #e7e7e7;background:#fff}
+aside .srch div{background:#fff;border:1px solid #ccc;border-radius:2px;height:32px;color:#999;flex-direction:row-reverse;padding:0 8px}
+aside .srch div:focus-within{border-color:#66afe9;background:#fff;box-shadow:none}
+aside .srch input{color:#555;font-size:13px;text-align:center}
+aside .srch input::placeholder{color:#999}
+aside .srch kbd{display:none}
+aside .srch svg.i{width:20px;height:20px;color:#bbb}
+aside .grp,aside .grp#sideT{color:#fff;background:var(--ws-green-tab);font-size:12px;font-weight:bold;letter-spacing:0;text-transform:none;padding:8px 12px;margin:0}
+aside nav{padding:0;gap:0}
+aside nav .ng,aside nav .ng:first-child{text-transform:none;letter-spacing:0;font-size:13px;font-weight:normal;color:#555;background:var(--ws-side);border-bottom:1px solid #e7e7e7;padding:10px 12px 10px 14px;
+  display:flex;align-items:center;gap:8px}
+aside nav .ng::before{content:"";width:13px;height:13px;flex:none;background:#666;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18v4H3zM3 10h18v4H3zM3 16h18v4H3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18v4H3zM3 10h18v4H3zM3 16h18v4H3z'/%3E%3C/svg%3E") center/contain no-repeat}
+aside nav button,aside .mi{border-radius:0;height:35px;font-size:13px;font-weight:normal;color:#555;background:var(--ws-side-sub);border-bottom:1px solid #e2e2e2;padding:0 10px 0 24px;gap:8px}
+aside nav button::after{content:"";order:-1;width:6px;height:6px;flex:none;border-right:1.5px solid #666;border-bottom:1.5px solid #666;transform:rotate(-45deg);margin-right:2px}
+aside nav button:hover,aside .mi:hover{background:#707070;color:#fff}
+aside nav button:hover::after{border-color:#fff}
+aside nav button.on{background:var(--ws-green);color:#fff;box-shadow:none;font-weight:bold}
+aside nav button.on::before{display:none}
+aside nav button.on::after{border-color:#fff}
+aside .ico{width:16px;color:#777}
+aside .ico svg.i{width:15px;height:15px}
+aside nav button:hover .ico,aside nav button.on .ico{color:#fff}
+aside .badge{background:#fff;border:1px solid #ccc;color:#666;font-size:10px;font-weight:normal;border-radius:2px;padding:0 4px;min-width:18px;line-height:14px;text-align:center}
+aside nav button.on .badge,aside nav button:hover .badge{background:#fff;color:#333;border-color:#fff}
+aside .badge.w{background:#f0ad4e;color:#fff;border-color:#eea236}
+aside nav button[data-v=sair]{color:#a94442;margin-top:0}
+aside nav button[data-v=sair] .ico{color:#a94442}
+aside nav button[data-v=sair]:hover{background:#d9534f;color:#fff}
+aside nav button[data-v=sair]:hover .ico{color:#fff}
+aside nav .nsep{display:none}
+aside .sfoot{margin:10px 8px;border-radius:2px;background:#fff;border:1px solid #ddd;color:#777}
+aside .sfoot b{color:#333}
+aside nav .nf{color:#777}
+body.full aside{width:56px}
+body.full .brand{width:auto;padding:0 10px 0 14px}
+body.full .brand .bt{display:flex}
+body.full aside nav{padding:0}
+body.full aside nav button{width:56px;height:38px}
+body.full aside nav button::after{display:none}
+body.full aside nav button.hasw::after{display:block;content:"";border:0;transform:none;background:#f0ad4e;box-shadow:none;width:7px;height:7px;border-radius:50%}
+
+/* ---------------- Conteúdo: navegação e título ---------------- */
+.content{background:#fff}
+.crumb{background:#f6f6f6;border-bottom:1px solid #e5e5e5;padding:8px 14px;font-size:12px;color:#555;gap:4px}
+.crumb a{color:#555;gap:5px}
+.crumb a:hover{color:var(--ws-green)}
+.crumb .sep{color:#aaa}
+.crumb .sep svg{display:none}
+.crumb .sep::after{content:"/";padding:0 2px}
+.crumb #crumbV{color:#555;font-weight:normal}
+.crumb svg.i{color:#333;fill:#333}
+.ptitle{font-size:22px;font-weight:normal;letter-spacing:0;color:#333;padding:12px 16px 10px;line-height:1.2}
+.ptitle .sub{font-size:12px;color:#777;margin-top:4px}
+main{padding:0 16px 60px}
+main>section{animation:none}
+
+/* ---------------- Avisos (padrão do sistema mãe) ---------------- */
+.simbanner{background:#fcf8e3;border:1px solid #faebcc;color:#8a6d3b;border-radius:2px;padding:7px 10px;font-size:12px}
+.simbanner .sbi{color:#8a6d3b}
+.simbanner .sbx{color:#8a6d3b;border-radius:0}
+.info,.info.slim{background:#d9edf7;border:1px solid #bce8f1;color:#31708f;border-radius:2px;padding:8px 12px;font-size:12px}
+.em-info{background:#dff0d8;border:1px solid #d6e9c6;color:#3c763d;border-radius:2px}
+.em-warn{background:#fcf8e3;border:1px solid #faebcc;color:#8a6d3b;border-radius:2px}
+.em-cont,.em-rfb{background:#d9edf7;border:1px solid #bce8f1;color:#31708f;border-radius:2px}
+
+/* ---------------- Painéis ---------------- */
+.card,.lc,.k,.central,.filters,.cbox,.em-sefin,.em-trust,.em-card,.em-ls div{border:1px solid var(--ws-line);border-radius:0;box-shadow:none}
+.central{padding:10px 12px;gap:14px;margin-bottom:12px}
+.cgrp .clbl{font-size:12px;font-weight:bold;color:#333;letter-spacing:0;text-transform:none;margin-bottom:5px}
+.lc{padding:10px 12px}
+.lc>.ch,.lc>div>.ch:first-child{margin:-10px -12px 10px;padding:7px 12px;background:var(--ws-panel-h);border-bottom:1px solid var(--ws-line-2)}
+.ch h4{font-size:13px;font-weight:bold;color:#333;letter-spacing:0}
+.cm{font-size:11px;color:#888}
+.card{padding:12px}
+.card h3{font-size:13px;font-weight:bold;color:#333;letter-spacing:0;background:var(--ws-panel-h);border:1px solid var(--ws-line-2);margin:-12px -12px 0;padding:8px 12px}
+.card .hint{color:#777;font-size:12px;margin:8px 0 10px}
+.lg,.kgrid{gap:12px}
+.lean-top{margin-bottom:12px}
+.k{padding:10px 12px 8px;transform:none!important}
+.k::after{display:none}
+.k:hover,.k[role=button]:hover{box-shadow:none;border-color:#bbb}
+.kl{font-size:12px;font-weight:bold;color:#555}
+.kl .kic,.kgrid .k:nth-child(n) .kic{width:22px;height:22px;border-radius:2px;background:#f0f0f0;color:#555}
+.kv{font-size:22px;font-weight:bold;color:#333;letter-spacing:0;margin:6px 0 4px}
+.kf{color:#888;font-size:11.5px}
+.mbar{color:#555;font-size:12px}
+.cbox{background:#fff;padding:10px 12px}
+.cbox .nm{font-size:15px;font-weight:bold;color:#333;letter-spacing:0}
+.cbox .lock{background:#dff0d8;border:1px solid #d6e9c6;color:#3c763d;border-radius:2px;padding:3px 8px}
+.ai{border:1px solid var(--ws-line);border-radius:0}
+.ai:hover{box-shadow:none;transform:none;border-color:#bbb}
+.ai b{font-size:18px;font-weight:bold}
+.ai.a-warn{--c:#f0ad4e}.ai.a-crit{--c:#d9534f}.ai.a-info{--c:#5bc0de}
+
+/* gráficos: verde do sistema, sem gradientes */
+.tr{background:repeating-linear-gradient(to top,transparent 0,transparent 47px,#eee 47px,#eee 48px)}
+.tc{border-radius:0}.tc:hover{background:#f7f7f7}.tc.on{background:#eef7f1}
+.tv{font-size:12px;font-weight:bold;color:#444}
+.tb i{background:#9fd0b1;border-radius:0}
+.tc.on .tb i,.tc:hover .tb i{background:var(--ws-green);box-shadow:none}
+.tl{color:#555;font-size:12px;font-weight:normal}
+.stb{border-radius:0}.stb i:first-child,.stb i:last-child{border-radius:0}
+.lm .b,.rbar,.lim .trk,.dwm .b{border-radius:0;background:#eee}
+.lm .b i,.rbar i,.bar .t i,ol.rk li:hover .rbar i{background:#3a9d63;border-radius:0}
+.rbar i{background:#8cc8a2}
+ol.rk li{border-radius:0}
+ol.rk li:hover{background:#f7f7f7}
+.rn,ol.rk li:nth-child(1) .rn{border-radius:2px;background:#eee;color:#555}
+.rl{font-weight:normal;color:#333}
+a.more{color:var(--ws-green-dk);border-radius:0}
+a.more:hover{background:transparent;text-decoration:underline}
+.metric-sw,.eseg{border:1px solid #ccc;background:#fff;border-radius:2px;padding:0}
+
+/* ---------------- Botões ---------------- */
+.btn{font-size:13px;font-weight:normal;height:30px;padding:0 12px;border-radius:3px;border:1px solid #ccc;background:#ececec;color:#333;box-shadow:none;gap:5px}
+.btn:hover{background:#e0e0e0;border-color:#adadad;color:#333}
+.btn:active{transform:none;box-shadow:inset 0 3px 5px rgba(0,0,0,.125)}
+.btn.primary,#expDlg .ef .btn.primary{background:var(--ws-green-dk);border-color:#1a5e39;color:#fff;box-shadow:none;font-weight:bold}
+.btn.primary:hover{background:#1a5e39;border-color:#154a2e;color:#fff}
+.btn.reset{height:30px;background:#ececec;border-color:#ccc;color:#333}
+.btn.em-big{height:36px;font-size:14px;border-radius:3px}
+.btn.primary.em-big{box-shadow:none}
+details.more summary{color:var(--ws-green-dk);font-size:12px;border-radius:0}
+details.more summary:hover{background:transparent;text-decoration:underline}
+.chip{background:#eef7f1;border:1px solid #b2dbc0;color:#1f7244;border-radius:2px;font-size:12px}
+.chip b{border-radius:2px;background:#d6ecdd}
+.chip:hover b{background:var(--ws-green)}
+
+/* grupos de botões (filtros) */
+.seg{background:#fff;border:1px solid #ccc;border-radius:3px;padding:0;gap:0}
+.seg button,.seg button:first-child{border-radius:0;height:30px;font-size:12.5px;font-weight:normal;color:#333;background:#fff;border-right:1px solid #ddd;padding:0 12px}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:#f0f0f0;color:#333}
+.seg button.on{background:var(--ws-green);color:#fff;font-weight:bold;box-shadow:none}
+.seg button small{color:#888;font-size:10px}
+.seg button.on small{color:#d8efe1}
+.seg.sm{padding:0}.seg.sm button{height:26px;font-size:12px}
+.metric-sw button,.eseg button,.eseg button:first-child{border-radius:0;font-weight:normal;color:#333}
+.metric-sw button.on,.eseg button.on{background:var(--ws-green);color:#fff;box-shadow:none}
+
+/* ---------------- Campos ---------------- */
+select,input[type=search],input[type=text],input[type=password],input[type=email],input[type=number],input:not([type]),textarea{
+  font-size:13px;border:1px solid #ccc;border-radius:2px;height:30px;padding:0 8px;box-shadow:inset 0 1px 1px rgba(0,0,0,.075);color:#555}
+select{padding-right:26px}
+select:hover,input:hover:not([readonly]):not([disabled]),textarea:hover{border-color:#bbb}
+select:focus,input:focus,textarea:focus{border-color:#66afe9!important;box-shadow:inset 0 1px 1px rgba(0,0,0,.075),0 0 6px rgba(102,175,233,.5)!important}
+input[disabled],select[disabled],textarea[disabled],#v-emis input[readonly]{background:#eee;color:#777;box-shadow:none}
+input[type=checkbox],input[type=radio]{accent-color:var(--ws-green)}
+.csearch,.kin{border:1px solid #ccc;border-radius:2px;box-shadow:none}
+.csearch:focus-within,.kin:focus-within{border-color:#66afe9;box-shadow:0 0 6px rgba(102,175,233,.5)}
+.csearch input,.csearch select,.kin input{height:28px}
+.filters{padding:10px 12px;gap:10px}
+.filters label,.kfilt label,.em-fl,.em-lf .em-fl{font-size:12px;font-weight:bold;color:#333}
+#v-emis input:not([type=checkbox]),#v-emis select,#v-emis textarea,#emLogin input:not([type=checkbox]),dialog .em-fl input,dialog .em-fl select,dialog .em-fl textarea{
+  font-size:13px;border:1px solid #ccc;border-radius:2px;height:32px;padding:0 8px;box-shadow:inset 0 1px 1px rgba(0,0,0,.075)}
+#v-emis textarea,dialog .em-fl textarea{padding:6px 8px}
+.em-chk{font-size:12.5px;color:#333}
+.em-chk input{accent-color:var(--ws-green)}
+
+/* ---------------- Tabelas ---------------- */
+.tablewrap{border:1px solid var(--ws-line);border-radius:0}
+table{font-size:12px}
+th{background:var(--ws-th);color:#333;font-size:12px;font-weight:bold;letter-spacing:0;border:1px solid #d6d6d6;padding:6px 8px;height:auto}
+th:hover{color:#000}
+td{padding:6px 8px;border:1px solid #e3e3e3;color:#333}
+tbody tr:nth-child(even){background:#f9f9f9}
+tbody tr:hover,table.lean tbody tr:hover,table.lean tr.on{background:#eef7f1}
+tbody tr:last-child td{border-bottom:1px solid #e3e3e3}
+#tNotas td:nth-child(7),#tNotas td:nth-child(8){font-weight:normal;color:#333}
+table.lean th{background:var(--ws-th);color:#333;font-size:12px;letter-spacing:0;border:1px solid #d6d6d6;padding:6px 8px}
+table.lean td{padding:6px 8px;border:1px solid #e3e3e3}
+.pager{font-size:12px;color:#555}
+a.klink{font-family:Menlo,Consolas,monospace;color:var(--ws-green-dk);border-bottom:0;text-decoration:underline}
+.dlbar{background:#fff;border:0;border-top:1px solid #eee;border-radius:0;padding:8px 0;margin:8px 0}
+.dlbar b{font-weight:bold;color:#333;font-size:12px}
+.dlbar .sel a{color:var(--ws-green-dk)}
+
+/* etiquetas */
+.tag{border-radius:2px;padding:1px 6px;font-size:11px;font-weight:bold;line-height:16px;background:#777;color:#fff}
+.tag::before{display:none}
+.tag.good{background:#5cb85c;color:#fff}.tag.warn{background:#f0ad4e;color:#fff}.tag.crit{background:#d9534f;color:#fff}.tag.sim{background:#f0ad4e;color:#fff}
+.em-pill{border-radius:2px;padding:1px 6px;font-size:11px}
+.em-pill.ok{background:#5cb85c;color:#fff}.em-pill.warn{background:#f0ad4e;color:#fff}
+.dl{border-radius:2px}
+
+/* ---------------- Diálogos, gaveta, avisos flutuantes ---------------- */
+dialog{border:1px solid rgba(0,0,0,.2);border-radius:4px;box-shadow:0 5px 15px rgba(0,0,0,.5)}
+dialog[open]{animation:none}
+dialog::backdrop,#dlProg,#drw{background:rgba(0,0,0,.5);backdrop-filter:none}
+dialog .dh{background:#fff;border-bottom:1px solid #e5e5e5;min-height:46px;padding:8px 12px 8px 15px}
+dialog .dh b{font-size:16px;font-weight:normal;color:#333}
+dialog .dh .btn{height:30px}
+dialog .db{padding:15px}
+#drw .dw{border-radius:0;box-shadow:-2px 0 10px rgba(0,0,0,.2)}
+.dwk{color:var(--ws-green)}
+.dwt{font-size:16px;font-weight:bold}
+.dwkpi div{border-radius:0;border:1px solid #e5e5e5;background:#f7f7f7}
+#toast{background:var(--ws-green);border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-weight:bold}
+#toast::before{background-color:transparent}
+#tip{background:#333;border-radius:3px}
+#dlProg>div{border-radius:4px}
+#dlProg .pb{border-radius:0}
+#dlProg .pb i{background:var(--ws-green);border-radius:0}
+#expDlg{border-radius:4px}
+
+/* ---------------- Assistente ---------------- */
+#botFab{height:38px;border-radius:3px;background:var(--ws-green);box-shadow:0 2px 6px rgba(0,0,0,.25);font-weight:bold;padding:0 14px}
+#botFab:hover{transform:none;background:var(--ws-green-dk);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#botWin{border:1px solid #ccc;border-radius:3px;box-shadow:0 5px 15px rgba(0,0,0,.3)}
+#botWin .bh{background:var(--ws-green);height:42px}
+#botLog{background:#f7f7f7}
+.bm{border-radius:3px}
+.bm.u{background:var(--ws-green)}
+.bm.b{box-shadow:none}
+.bsug span{border-radius:2px;border-color:#b2dbc0;color:var(--ws-green-dk)}
+.bin button{border-radius:2px}
+.bin button.primary{background:var(--ws-green-dk);border-color:#1a5e39}
+
+/* =====================================================================
+   Emissor no padrão "Criar nota fiscal eletrônica" do WebISS
+   ===================================================================== */
+.em-cta{background:#fff;border:1px solid var(--ws-line);border-radius:0;color:#555;box-shadow:none;padding:12px 14px}
+.em-cta::after{display:none}
+.em-cta>div:first-child{color:#555}
+.em-cta b{color:#333;font-size:15px;font-weight:bold}
+.em-cta b::before{background:#5cb85c;box-shadow:none}
+.em-cta .btn{background:#ececec;border-color:#ccc;color:#333;backdrop-filter:none}
+.em-cta .btn:hover{background:#e0e0e0;color:#333;border-color:#adadad}
+.em-cta .btn.primary{background:var(--ws-green-dk);border-color:#1a5e39;color:#fff;box-shadow:none}
+.em-cta .btn.primary:hover{background:#1a5e39;color:#fff}
+.em-cta .btn.em-warnb{background:#f0ad4e;border-color:#eea236;color:#fff}
+.em-trust{background:#d9edf7;border:1px solid #bce8f1;color:#31708f;font-size:12px;padding:9px 12px 9px 40px}
+.em-trust b{color:#31708f}
+.em-trust::before{left:12px;top:9px;width:18px;height:18px;border-radius:0;background-color:transparent}
+.em-sefin{padding:7px 10px;font-size:12.5px}
+.em-sefin .dot{background:#5cb85c;animation:none;box-shadow:none}
+.em-sefin.off{background:#fcf8e3;border-color:#faebcc}
+.em-sefin.off .dot{background:#f0ad4e;box-shadow:none}
+.em-reg{color:#555}
+/* passos em abas (Início, Tomador, Serviços, Valores) */
+.em-wz{background:transparent;border:0;border-bottom:1px solid var(--ws-line);border-radius:0;padding:0;gap:4px;box-shadow:none;margin-bottom:14px;overflow:visible}
+.em-wz button,.em-wz button:last-child{flex:0 0 auto;min-width:110px;border:1px solid #ccc;border-bottom:0;border-radius:0;background:#fff;padding:4px 14px 4px 38px;min-height:42px;color:#333;margin-bottom:-1px}
+.em-wz button::before,.em-wz button.on~button::before{content:counter(st);left:9px;width:20px;height:20px;border-radius:2px;background:#888;color:#fff;font-size:11px;box-shadow:none}
+.em-wz button::before{content:"✓";background:#5cb85c}
+.em-wz button::after{display:none}
+.em-wz button b{font-size:12.5px;font-weight:bold}
+.em-wz button small{color:#666;font-size:12px}
+.em-wz button:hover{background:#f5f5f5}
+.em-wz button.on{background:var(--ws-green-tab);color:#fff;border-color:var(--ws-green-tab)}
+.em-wz button.on::before{background:#fff;color:var(--ws-green-tab);box-shadow:none}
+.em-wz button.on small{color:#e3f3e9}
+.em-wz button.on~button{color:#333}
+.em-wz button.on~button b{font-weight:bold}
+.em-side>.lc:first-child{border-color:var(--ws-line);box-shadow:none}
+.em-grid form .lc{border-top-left-radius:0}
+.em-h{font-size:13px;font-weight:bold;color:#333;letter-spacing:0;background:var(--ws-panel-h);border-bottom:1px solid var(--ws-line-2);margin:-10px -12px 12px;padding:8px 12px}
+.em-hint{color:#777;font-size:12px}
+.em-box{border:1px solid var(--ws-line);border-radius:0;background:#fff}
+.em-box:hover{border-color:#bbb;box-shadow:none;background:#fff}
+.em-bh{font-weight:bold;color:#333}
+.em-bh::before{border-radius:0;background-color:transparent}
+.em-ln{border-bottom:1px solid #eee;font-size:12.5px}
+.em-t{font-size:14px;font-weight:bold;color:#333}
+.em-t span:last-child{font-size:16px;color:var(--ws-green-dk)}
+.em-sec{color:#777;font-weight:bold}
+.em-steps .ic{border-radius:2px}
+.em-rec{border:1px solid #d6e9c6;border-radius:0;background:#fff}
+.em-rec::before{background:#5cb85c;height:3px}
+.em-recw{border-color:#faebcc}
+.em-recw::before{background:#f0ad4e}
+.em-chave{border-radius:0;background:#f7f7f7}
+.em-pre{border-radius:0}
+.em-lnk{color:var(--ws-green-dk)}
+.em-empty{border:1px dashed #ccc;border-radius:0;background:#fafafa}
+#emAviso{border:1px solid #d6e9c6;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.em-emp{border-radius:0}
+.em-emp:hover:not([disabled]){border-color:var(--ws-green);background:#eef7f1;box-shadow:none;transform:none}
+.em-emp .logo{border-radius:2px;background:var(--ws-green);color:#fff}
+
+/* ---------------- Login no padrão Gestão ISS ---------------- */
+#emLogin{background:#f6f6f6}
+#emLogin::before{display:none}
+.em-lw{border:1px solid var(--ws-line);border-radius:0;box-shadow:0 1px 4px rgba(0,0,0,.08);background:#fff}
+.em-logo{background:#fff;color:#333;border-right:1px solid var(--ws-line);padding:36px 34px}
+.em-logo::after{display:none}
+.em-logo .lg-top .logo{border-radius:2px;background:var(--ws-green);box-shadow:none}
+.em-logo .g1{color:var(--ws-green);font-weight:bold;letter-spacing:.12em}
+.em-logo .g2{background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:var(--ws-green);color:var(--ws-green);letter-spacing:-1px}
+.em-logo .g3{background:var(--ws-green);border:0;color:#fff;border-radius:2px;font-weight:bold}
+.em-logo .lg-pts{color:#555}
+.em-logo .lg-pts svg{color:var(--ws-green)}
+.em-lf h2,.em-lf h3{font-size:18px;font-weight:normal;color:#333;letter-spacing:0}
+.btn.em-gov{border-radius:3px;height:38px;font-size:14px;box-shadow:none}
+.em-lf .btn{height:36px;border-radius:3px}
+.em-ls div{background:#fff;color:#666;font-size:12.5px;padding:12px 14px}
+.em-ls b{font-size:13px;color:#333;font-weight:bold}
+
+/* ---------------- Responsivo ---------------- */
+@media(max-width:1200px){:root{--side-w:240px}}
+@media(max-width:980px){
+  :root{--top-h:46px}
+  .brand{width:auto;background:transparent;color:#fff;padding:0 4px 0 8px}
+  .brand .bt small{color:#d8efe1}
+  .brand .bt em{color:#d8efe1}
+  aside,body.full aside{width:270px;box-shadow:2px 0 12px rgba(0,0,0,.25)}
+  body.full aside nav button{padding:0 10px 0 24px;height:38px;width:auto}
+  body.full aside nav button::after{display:block}
+  aside nav button{height:40px;padding:0 10px 0 24px}
+  .navscrim{background:rgba(0,0,0,.4);backdrop-filter:none}
+  .crumb{padding:8px 12px}
+  .ptitle{padding:10px 12px 8px;font-size:19px}
+  main{padding:0 12px 70px}
+  .tuser{min-width:0;max-width:34vw}
+}
+@media(max-width:700px){
+  .topbar .tbtn:not(#menuBtn):not(#emOut){display:none}
+  .brand .logo{font-size:23px}
+  .tuser{display:none}
+  .ptitle{font-size:18px}
+  .em-wz{gap:2px}
+  .em-wz button,.em-wz button:last-child{flex:1 1 0;min-width:0;padding:28px 2px 4px;text-align:center;min-height:50px}
+  .em-wz button::before{left:50%;top:5px;transform:translateX(-50%)}
+  .em-logo{padding:18px 16px}
+}
+
+/* ajustes após a primeira revisão visual */
+.seg button,.seg button:first-child{height:auto;min-height:30px;padding:3px 12px;line-height:1.25}
+.seg.sm button{min-height:26px;padding:2px 10px}
+.em-logo .lg-top .logo{color:#fff}
+aside .grp,aside .grp#sideT{background:#e7e7e7;color:#333;border-bottom:1px solid #d9d9d9}
+@media(max-width:700px){.prof{font-size:0;gap:0;margin:0}.prof .seg button{padding:0 8px;font-size:12px}}

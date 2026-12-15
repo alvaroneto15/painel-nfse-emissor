@@ -5881,6 +5881,54 @@ emLStart=function(){_emLStartDS();emLf.insertAdjacentHTML('afterbegin','<h2>Aces
     return out;};
 })();
 
+/* ===== Quantidade de NFS-e no seletor Emitidas/Tomadas (visão do contribuinte) ===== */
+(function(){
+  const st=document.createElement('style');st.id='qtd-papel-css';
+  st.textContent=`.seg button .pq{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.08);font-size:11.5px;font-weight:700;line-height:17px;text-align:center;vertical-align:1px}
+.seg button.on .pq{background:currentColor}.seg button.on .pq>i{color:#fff}
+.seg button .pq>i{font-style:normal}
+.seg button small .pr{color:#b45309;font-weight:600}.seg button.on small .pr{color:#c2410c}
+html[data-modelo=webiss] .seg button.on .pq{background:#fff}html[data-modelo=webiss] .seg button.on .pq>i{color:#228650}html[data-modelo=webiss] .seg button.on small .pr{color:#ffe7a3}
+.tag.ret-s{background:#fff4e5;color:#9a4d00;border:1px solid #f5c58a;font-weight:600}
+.tag.ret-n{background:#eef6ee;color:#2f6b3a;border:1px solid #b9dcbf}`;
+  document.head.appendChild(st);
+  const compTxt=()=>F.comp?('competência '+F.comp):'todas as competências';
+  function updPapelQtd(){
+    if(MODE!=='con'||typeof segPapel==='undefined')return;
+    const D=base(),E=D.filter(n=>n.pdoc===CNPJ_C&&!n.canc),T=D.filter(n=>n.tdoc===CNPJ_C&&!n.canc),R=T.filter(n=>n.retido);
+    const vr=R.reduce((a,n)=>a+(n.vret||n.iss||0),0);
+    segPapel.querySelectorAll('button').forEach(b=>{
+      if(b.dataset.v==='E'){
+        b.innerHTML=`Emitidas<b class="pq"><i>${fmtN(E.length)}</i></b><small>como prestador</small>`;
+        b.title=`${fmtN(E.length)} NFS-e emitidas por você (${compTxt()}), sem contar as canceladas`;
+      }else if(b.dataset.v==='T'){
+        b.innerHTML=`Tomadas<b class="pq"><i>${fmtN(T.length)}</i></b><small>${R.length?`<span class="pr">${fmtN(R.length)} com ISS retido</span>`:'nenhuma com ISS retido'}</small>`;
+        b.title=`${fmtN(T.length)} NFS-e recebidas como tomador (${compTxt()}) · ${fmtN(R.length)} com ISS retido por você`+(R.length?` (${fmtR(vr)} a recolher)`:'')+` · ${fmtN(T.length-R.length)} sem retenção`;
+      }
+    });
+  }
+  const _render=render;
+  render=function(){const r=_render.apply(this,arguments);try{updPapelQtd();}catch(e){}return r;};
+  const _bp=buildPapel;
+  buildPapel=function(){const r=_bp.apply(this,arguments);try{updPapelQtd();}catch(e){}return r;};
+  /* Notas tomadas: coluna Retenção logo após a Situação, com destaque */
+  const ORIG=TCOLS.slice();
+  const _rn=renderNotas;
+  renderNotas=function(D){
+    const tom=MODE==='con'&&view==='ctom';
+    TCOLS.length=0;
+    if(tom){const rc=ORIG.find(c=>c[0]==='ret');ORIG.forEach(c=>{if(c[0]==='ret')return;TCOLS.push(c);if(c[0]==='sit')TCOLS.push(['ret','ISS retido?']);});}
+    else ORIG.forEach(c=>TCOLS.push(c));
+    const r=_rn.apply(this,arguments);
+    if(tom){
+      tNotas.querySelectorAll('tbody tr').forEach(tr=>{const n=N.find(x=>x.chave===tr.dataset.c);const i=TCOLS.findIndex(c=>c[0]==='ret');const td=tr.children[i+1];
+        if(n&&td)td.innerHTML=n.retido?`<span class="tag ret-s" title="O ISS desta nota foi retido por você (tomador) e deve ser recolhido por você">ISS retido · ${fmtR(n.vret||n.iss||0)}</span>`:'<span class="tag ret-n" title="O ISS é de responsabilidade do prestador">Não retido</span>';});
+      const V=D.filter(n=>!n.canc),R=V.filter(n=>n.retido);
+      tHint.textContent=`${fmtN(R.length)} com ISS retido (${fmtR(R.reduce((a,n)=>a+(n.vret||n.iss||0),0))} a recolher) · ${fmtN(V.length-R.length)} sem retenção · `+tHint.textContent;
+    }
+    return r;
+  };
+})();
 buildPapel();buildNav();show('mun');render();
 </script>
 </body>

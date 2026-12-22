@@ -940,7 +940,7 @@ dl{gap:8px 18px}dt{color:var(--n-500)}dd{color:var(--n-800)}
 .em-h{font-size:15px;font-weight:650;letter-spacing:-.01em;color:var(--n-900);margin:0 0 14px}
 .em-hint{color:var(--n-500);font-size:12.5px}
 .em-fl{font-size:12.5px;font-weight:500;color:var(--n-700);gap:6px;margin-top:8px}
-.em-f{gap:14px 16px}.em-f3{gap:12px}
+.em-f{gap:14px 16px}.em-f3{gap:12px}.em-bk{grid-column:1/-1}.em-bk .em-row{align-self:stretch}.em-bk input{min-width:0;max-width:560px}.em-hint.em-er{color:var(--crit)}
 #v-emis input:not([type=checkbox]),#v-emis select,#v-emis textarea,#emLogin input:not([type=checkbox]),dialog .em-fl input,dialog .em-fl select,dialog .em-fl textarea{
   font-size:14px;padding:0 12px;border:1px solid var(--n-200);border-radius:var(--r-sm);height:40px;box-shadow:var(--sh-xs)}
 #v-emis select,dialog .em-fl select{padding-right:34px}
@@ -5433,6 +5433,15 @@ function emCtaR(){const d=emDias(),last=emMine().find(n=>!n.canc);
   emCta.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(b.dataset.go);render();});
   const l=document.getElementById('emLast');if(l)l.onclick=()=>{EM.draft=emFromNota(last);show('emitir');render();};}
 function emFromNota(n){EM.step=2;return {doc:n.tdoc,nome:n.tnome,mun:n.tmun,em:n.temail==='-'?'':n.temail,cs:n.ctn,nbs:n.nbs,cct:n.ibscbs?n.ibscbs.cct:'',iop:n.ibscbs?n.ibscbs.iop:'',desc:n.desc,vs:n.vs,dsc:0,ret:n.retido,fed:false,loc:n.mprest,inc:n.minc,orig:n.num};}
+// chave de acesso (50 dígitos): município 7, ambiente 1, tipo de inscrição 1, CNPJ/CPF 14, nº da NFS-e 13, ano/mês 4, código 9, DV 1
+// as notas simuladas do protótipo têm chave no formato 44 dígitos + SIM + 3 dígitos
+const emChave=s=>{const m=String(s||'').replace(/\s/g,'').match(/(?:^|\D)(\d{50}|\d{44}SIM\d{3})(?!\d)/i);return m?m[1].toUpperCase():dig(s);};
+// em produção: consulta à API da Sefin Nacional pela chave, com o certificado do contribuinte; aqui, só as notas da base do painel
+function emByChave(s){const k=emChave(s);if(!k)return {er:'Informe a chave de acesso.'};
+  if(k.length!==50)return {er:`A chave de acesso tem 50 dígitos. Você informou ${k.length}.`};
+  const n=emMine().find(x=>x.chave===k);if(n)return {n};
+  if(k.slice(9,23)!==dig(CNPJ_C).padStart(14,'0'))return {er:'Essa chave é de uma NFS-e de outro emitente. Só dá para carregar notas emitidas pela sua empresa.'};
+  return {er:'NFS-e não encontrada entre as suas notas emitidas. Confira os dígitos da chave.'};}
 function renderEm(){({emitir:emEmitir,fila:emFilaV,guias:emGuiasV,cert:emCertV,acesso:emAcessoV})[view]();if(view==='emitir'||view==='fila')emSefinBar();}
 
 // ---------- emitir ----------
@@ -5446,7 +5455,8 @@ function emEmitir(){const d=EM.draft||{doc:'',nome:'',mun:MUN,em:'',cs:EM_SERV[0
   <div class="lc em-st" data-p="1"><h3 class="em-h">Carregar dados de uma nota anterior</h3><div class="em-f3">
    <div class="em-box"><div class="em-bh">Última NFS-e emitida</div><div class="em-hint">${ult[0]?'Nº '+esc(ult[0].num)+' · '+esc(ult[0].tnome):'Nenhuma'}</div><button type="button" class="btn" id="emCU">Carregar</button></div>
    <div class="em-box"><div class="em-bh">Por número da NFS-e</div><div class="em-row nw"><input id="emCN" inputmode="numeric" placeholder="Ex.: ${ult[3]?esc(ult[3].num):''}"><button type="button" class="btn" id="emCNb">Carregar</button></div></div>
-   <div class="em-box"><div class="em-bh">Por documento do tomador</div><div class="em-row nw"><input id="emCT" list="emLT" placeholder="CPF ou CNPJ"><button type="button" class="btn" id="emCTb">Carregar</button></div><div class="em-hint">Traz a última nota emitida para esse cliente.</div></div></div>
+   <div class="em-box"><div class="em-bh">Por documento do tomador</div><div class="em-row nw"><input id="emCT" list="emLT" placeholder="CPF ou CNPJ"><button type="button" class="btn" id="emCTb">Carregar</button></div><div class="em-hint">Traz a última nota emitida para esse cliente.</div></div>
+   <div class="em-box em-bk"><label class="em-bh" for="emCK">Por chave de acesso</label><div class="em-row nw"><input id="emCK" inputmode="numeric" autocomplete="off" maxlength="300" placeholder="Digite ou cole os 50 dígitos da chave" aria-describedby="emCKh"><button type="button" class="btn" id="emCKb">Carregar</button></div><div class="em-hint" id="emCKh" role="status">A chave está no DANFSe e no XML da nota. Também vale colar o link da consulta pública.</div></div></div>
    <p class="em-hint">Recurso que o emissor nacional não tem: carregar uma nota anterior copia tomador, serviço, descrição, valores e retenção. Para começar do zero, use <b>Próximo</b>.</p></div>
   <div class="lc em-st" data-p="2"><h3 class="em-h">Dados do tomador</h3><div class="em-hint">País</div><div class="seg sm" style="display:inline-flex"><button type="button" class="on">Brasil</button><button type="button" disabled>Outro</button></div>
    <div class="em-f"><label class="em-fl">CPF/CNPJ<span class="em-row nw" style="margin:0"><input id="eDoc" list="emLT" value="${esc(d.doc)}" placeholder="Digite o CNPJ: os dados vêm da Receita"><button type="button" class="btn" id="eRfb" title="Consultar o CNPJ na Receita Federal">Consultar RFB</button></span></label>
@@ -5514,6 +5524,10 @@ function emEmitir(){const d=EM.draft||{doc:'',nome:'',mun:MUN,em:'',cs:EM_SERV[0
   g('emRas').onclick=()=>{EM.draft=read();emSave();toast('Rascunho salvo neste navegador. Ele volta quando você abrir o emissor de novo.');};
   const load=n=>{if(!n){toast('NFS-e não encontrada entre as suas notas emitidas.');return;}EM.draft=emFromNota(n);emEmitir();toast('Dados da NFS-e nº '+esc(n.num)+' carregados.');};
   g('emCU').onclick=()=>load(ult[0]);g('emCNb').onclick=()=>load(ult.find(n=>dig(n.num)===dig(g('emCN').value)));g('emCTb').onclick=()=>load(ult.find(n=>dig(n.tdoc)===dig(g('emCT').value)));
+  const ck=g('emCK'),ckH=g('emCKh'),ckMsg=(t,er)=>{ckH.textContent=t;ckH.classList.toggle('em-er',!!er);ck.setAttribute('aria-invalid',er?'true':'false');};
+  const ckGo=()=>{const r=emByChave(ck.value);if(r.er){ckMsg(r.er,true);ck.focus();return;}load(r.n);if(r.n.canc)toast('Dados da NFS-e nº '+esc(r.n.num)+' carregados. Atenção: essa nota está cancelada.');};
+  ck.addEventListener('input',()=>{const k=emChave(ck.value);ckMsg(!k?'A chave está no DANFSe e no XML da nota. Também vale colar o link da consulta pública.':k.length===50?'Chave completa.':k.length+' de 50 dígitos');});
+  ck.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ckGo();}});g('emCKb').onclick=ckGo;
   const lp=g('emLimpa');if(lp)lp.onclick=()=>{EM.draft=null;EM.step=1;emEmitir();};
   g('emXml').onclick=()=>{const o=read();const x=xmlNFSe(emNota(o,emNext()));const dps=x.slice(x.indexOf('<DPS'),x.indexOf('</DPS>')+6).replace(/></g,'>\n<');
     const b=emModal('Prévia da DPS (antes da assinatura)',`<p class="em-hint">Este é o grupo DPS que o WebISS assina com o certificado A1 e envia à Sefin Nacional, compactado em GZip e codificado em Base64. Mesmo gerador de XML do painel.</p><pre class="em-pre">${esc(dps)}</pre><button class="btn" id="emCpx">Copiar XML</button>`);b.querySelector('#emCpx').onclick=()=>emCopy(dps);};
